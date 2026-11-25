@@ -1,0 +1,800 @@
+{
+  "overall": {
+    "count": 20000,
+    "survived": 5485,
+    "survival_rate_pct": 27.425
+  },
+  "core_findings": [
+    {
+      "title": "性别差异是最大的一阶分界",
+      "detail": "女性生还率 49.10%，男性 15.86%",
+      "rate_gap_pp": 33.2442
+    },
+    {
+      "title": "舱等差异清晰且单调",
+      "detail": "头等 67.94%，二等 29.11%，三等 9.07%",
+      "first_vs_third_ratio": 7.4927
+    },
+    {
+      "title": "登船港差异很小",
+      "detail": "港口生还率介于 25.90% 与 28.10%，不建议单独作为因果解释。",
+      "range_pp": 2.1925
+    },
+    {
+      "title": "舱型与空间位置比港口更有解释力",
+      "detail": "套房生还率 68.32%，合住舱 8.76%。"
+    },
+    {
+      "title": "救生艇字段包含结果泄漏",
+      "detail": "获得艇位组 100.00%，未获得艇位组 1.99%；该关系不能作为因果结论。"
+    }
+  ],
+  "class_sex_cross": [
+    {
+      "pclass": 1,
+      "sex": "Female",
+      "count": 1703,
+      "survived": 1605,
+      "survival_rate_pct": 94.2454
+    },
+    {
+      "pclass": 1,
+      "sex": "Male",
+      "count": 3104,
+      "survived": 1661,
+      "survival_rate_pct": 53.5116
+    },
+    {
+      "pclass": 2,
+      "sex": "Female",
+      "count": 1478,
+      "survived": 908,
+      "survival_rate_pct": 61.4344
+    },
+    {
+      "pclass": 2,
+      "sex": "Male",
+      "count": 2720,
+      "survived": 314,
+      "survival_rate_pct": 11.5441
+    },
+    {
+      "pclass": 3,
+      "sex": "Female",
+      "count": 3778,
+      "survived": 904,
+      "survival_rate_pct": 23.928
+    },
+    {
+      "pclass": 3,
+      "sex": "Male",
+      "count": 7217,
+      "survived": 93,
+      "survival_rate_pct": 1.2886
+    }
+  ],
+  "numeric_profiles": {
+    "Age": {
+      "count": 19400,
+      "missing": 600,
+      "min": 0.0,
+      "p25": 23.7,
+      "median": 36.7,
+      "p75": 49.6,
+      "max": 80.0,
+      "mean": 37.1859,
+      "std": 18.7579
+    },
+    "Fare": {
+      "count": 20000,
+      "missing": 0,
+      "min": 0.0,
+      "p25": 6.55,
+      "median": 11.96,
+      "p75": 36.19,
+      "max": 2053.81,
+      "mean": 31.1128,
+      "std": 56.2022
+    },
+    "FamilySize": {
+      "count": 20000,
+      "missing": 0,
+      "min": 1.0,
+      "p25": 2.0,
+      "median": 4.0,
+      "p75": 7.0,
+      "max": 11.0,
+      "mean": 4.6886,
+      "std": 2.7343
+    },
+    "DistanceToLifeboat": {
+      "count": 16000,
+      "missing": 4000,
+      "min": 5.0,
+      "p25": 34.0,
+      "median": 62.5,
+      "p75": 91.9,
+      "max": 120.0,
+      "mean": 62.6709,
+      "std": 33.281
+    },
+    "DecisionTimeSeconds": {
+      "count": 20000,
+      "missing": 0,
+      "min": 0.0,
+      "p25": 2.9,
+      "median": 5.0,
+      "p75": 8.0,
+      "max": 33.8,
+      "mean": 5.9885,
+      "std": 4.2313
+    },
+    "SurvivalProbabilityScore": {
+      "count": 20000,
+      "missing": 0,
+      "min": 0.0023,
+      "p25": 0.0996,
+      "median": 0.2529,
+      "p75": 0.5334,
+      "max": 0.9917,
+      "mean": 0.335,
+      "std": 0.272
+    }
+  },
+  "group_summaries": {
+    "Sex": [
+      {
+        "field": "Sex",
+        "value": "Female",
+        "count": 6959,
+        "share_pct": 34.795,
+        "survived": 3417,
+        "survival_rate_pct": 49.1019,
+        "lift_vs_overall_pp": 21.6769
+      },
+      {
+        "field": "Sex",
+        "value": "Male",
+        "count": 13041,
+        "share_pct": 65.205,
+        "survived": 2068,
+        "survival_rate_pct": 15.8577,
+        "lift_vs_overall_pp": -11.5673
+      }
+    ],
+    "Pclass": [
+      {
+        "field": "Pclass",
+        "value": "1",
+        "count": 4807,
+        "share_pct": 24.035,
+        "survived": 3266,
+        "survival_rate_pct": 67.9426,
+        "lift_vs_overall_pp": 40.5176
+      },
+      {
+        "field": "Pclass",
+        "value": "2",
+        "count": 4198,
+        "share_pct": 20.99,
+        "survived": 1222,
+        "survival_rate_pct": 29.1091,
+        "lift_vs_overall_pp": 1.6841
+      },
+      {
+        "field": "Pclass",
+        "value": "3",
+        "count": 10995,
+        "share_pct": 54.975,
+        "survived": 997,
+        "survival_rate_pct": 9.0678,
+        "lift_vs_overall_pp": -18.3572
+      }
+    ],
+    "AgeBand": [
+      {
+        "field": "AgeBand",
+        "value": "Child",
+        "count": 1944,
+        "share_pct": 9.72,
+        "survived": 651,
+        "survival_rate_pct": 33.4877,
+        "lift_vs_overall_pp": 6.0627
+      },
+      {
+        "field": "AgeBand",
+        "value": "Teen",
+        "count": 1566,
+        "share_pct": 7.83,
+        "survived": 471,
+        "survival_rate_pct": 30.0766,
+        "lift_vs_overall_pp": 2.6516
+      },
+      {
+        "field": "AgeBand",
+        "value": "Adult",
+        "count": 13437,
+        "share_pct": 67.185,
+        "survived": 3622,
+        "survival_rate_pct": 26.9554,
+        "lift_vs_overall_pp": -0.4696
+      },
+      {
+        "field": "AgeBand",
+        "value": "Unknown",
+        "count": 600,
+        "share_pct": 3.0,
+        "survived": 147,
+        "survival_rate_pct": 24.5,
+        "lift_vs_overall_pp": -2.925
+      },
+      {
+        "field": "AgeBand",
+        "value": "Senior",
+        "count": 2453,
+        "share_pct": 12.265,
+        "survived": 594,
+        "survival_rate_pct": 24.2152,
+        "lift_vs_overall_pp": -3.2098
+      }
+    ],
+    "Embarked": [
+      {
+        "field": "Embarked",
+        "value": "Cherbourg",
+        "count": 3819,
+        "share_pct": 19.095,
+        "survived": 1073,
+        "survival_rate_pct": 28.0964,
+        "lift_vs_overall_pp": 0.6714
+      },
+      {
+        "field": "Embarked",
+        "value": "Southampton",
+        "count": 14328,
+        "share_pct": 71.64,
+        "survived": 3932,
+        "survival_rate_pct": 27.4428,
+        "lift_vs_overall_pp": 0.0178
+      },
+      {
+        "field": "Embarked",
+        "value": "Queenstown",
+        "count": 1853,
+        "share_pct": 9.265,
+        "survived": 480,
+        "survival_rate_pct": 25.9039,
+        "lift_vs_overall_pp": -1.5211
+      }
+    ],
+    "FamilySize": [
+      {
+        "field": "FamilySize",
+        "value": "5",
+        "count": 1470,
+        "share_pct": 7.35,
+        "survived": 465,
+        "survival_rate_pct": 31.6327,
+        "lift_vs_overall_pp": 4.2077
+      },
+      {
+        "field": "FamilySize",
+        "value": "2",
+        "count": 3418,
+        "share_pct": 17.09,
+        "survived": 1027,
+        "survival_rate_pct": 30.0468,
+        "lift_vs_overall_pp": 2.6218
+      },
+      {
+        "field": "FamilySize",
+        "value": "1",
+        "count": 2342,
+        "share_pct": 11.71,
+        "survived": 685,
+        "survival_rate_pct": 29.2485,
+        "lift_vs_overall_pp": 1.8235
+      },
+      {
+        "field": "FamilySize",
+        "value": "3",
+        "count": 2178,
+        "share_pct": 10.89,
+        "survived": 618,
+        "survival_rate_pct": 28.3747,
+        "lift_vs_overall_pp": 0.9497
+      },
+      {
+        "field": "FamilySize",
+        "value": "4",
+        "count": 2804,
+        "share_pct": 14.02,
+        "survived": 792,
+        "survival_rate_pct": 28.2454,
+        "lift_vs_overall_pp": 0.8204
+      },
+      {
+        "field": "FamilySize",
+        "value": "10",
+        "count": 753,
+        "share_pct": 3.765,
+        "survived": 204,
+        "survival_rate_pct": 27.0916,
+        "lift_vs_overall_pp": -0.3334
+      },
+      {
+        "field": "FamilySize",
+        "value": "8",
+        "count": 924,
+        "share_pct": 4.62,
+        "survived": 236,
+        "survival_rate_pct": 25.5411,
+        "lift_vs_overall_pp": -1.8839
+      },
+      {
+        "field": "FamilySize",
+        "value": "6",
+        "count": 1980,
+        "share_pct": 9.9,
+        "survived": 493,
+        "survival_rate_pct": 24.899,
+        "lift_vs_overall_pp": -2.526
+      },
+      {
+        "field": "FamilySize",
+        "value": "9",
+        "count": 1029,
+        "share_pct": 5.145,
+        "survived": 246,
+        "survival_rate_pct": 23.9067,
+        "lift_vs_overall_pp": -3.5183
+      },
+      {
+        "field": "FamilySize",
+        "value": "7",
+        "count": 2673,
+        "share_pct": 13.365,
+        "survived": 635,
+        "survival_rate_pct": 23.7561,
+        "lift_vs_overall_pp": -3.6689
+      },
+      {
+        "field": "FamilySize",
+        "value": "11",
+        "count": 429,
+        "share_pct": 2.145,
+        "survived": 84,
+        "survival_rate_pct": 19.5804,
+        "lift_vs_overall_pp": -7.8446
+      }
+    ],
+    "IsAlone": [
+      {
+        "field": "IsAlone",
+        "value": "1",
+        "count": 2342,
+        "share_pct": 11.71,
+        "survived": 685,
+        "survival_rate_pct": 29.2485,
+        "lift_vs_overall_pp": 1.8235
+      },
+      {
+        "field": "IsAlone",
+        "value": "0",
+        "count": 17658,
+        "share_pct": 88.29,
+        "survived": 4800,
+        "survival_rate_pct": 27.1831,
+        "lift_vs_overall_pp": -0.2419
+      }
+    ],
+    "ShipDeck": [
+      {
+        "field": "ShipDeck",
+        "value": "C",
+        "count": 967,
+        "share_pct": 4.835,
+        "survived": 681,
+        "survival_rate_pct": 70.424,
+        "lift_vs_overall_pp": 42.999
+      },
+      {
+        "field": "ShipDeck",
+        "value": "B",
+        "count": 1213,
+        "share_pct": 6.065,
+        "survived": 844,
+        "survival_rate_pct": 69.5796,
+        "lift_vs_overall_pp": 42.1546
+      },
+      {
+        "field": "ShipDeck",
+        "value": "A",
+        "count": 1224,
+        "share_pct": 6.12,
+        "survived": 845,
+        "survival_rate_pct": 69.0359,
+        "lift_vs_overall_pp": 41.6109
+      },
+      {
+        "field": "ShipDeck",
+        "value": "D",
+        "count": 2207,
+        "share_pct": 11.035,
+        "survived": 1139,
+        "survival_rate_pct": 51.6085,
+        "lift_vs_overall_pp": 24.1835
+      },
+      {
+        "field": "ShipDeck",
+        "value": "E",
+        "count": 4953,
+        "share_pct": 24.765,
+        "survived": 845,
+        "survival_rate_pct": 17.0604,
+        "lift_vs_overall_pp": -10.3646
+      },
+      {
+        "field": "ShipDeck",
+        "value": "F",
+        "count": 5517,
+        "share_pct": 27.585,
+        "survived": 688,
+        "survival_rate_pct": 12.4705,
+        "lift_vs_overall_pp": -14.9545
+      },
+      {
+        "field": "ShipDeck",
+        "value": "G",
+        "count": 3919,
+        "share_pct": 19.595,
+        "survived": 443,
+        "survival_rate_pct": 11.3039,
+        "lift_vs_overall_pp": -16.1211
+      }
+    ],
+    "CabinType": [
+      {
+        "field": "CabinType",
+        "value": "Suite",
+        "count": 1187,
+        "share_pct": 5.935,
+        "survived": 811,
+        "survival_rate_pct": 68.3235,
+        "lift_vs_overall_pp": 40.8985
+      },
+      {
+        "field": "CabinType",
+        "value": "Balcony",
+        "count": 1495,
+        "share_pct": 7.475,
+        "survived": 907,
+        "survival_rate_pct": 60.6689,
+        "lift_vs_overall_pp": 33.2439
+      },
+      {
+        "field": "CabinType",
+        "value": "Oceanview",
+        "count": 2508,
+        "share_pct": 12.54,
+        "survived": 1166,
+        "survival_rate_pct": 46.4912,
+        "lift_vs_overall_pp": 19.0662
+      },
+      {
+        "field": "CabinType",
+        "value": "Unknown",
+        "count": 4000,
+        "share_pct": 20.0,
+        "survived": 1078,
+        "survival_rate_pct": 26.95,
+        "lift_vs_overall_pp": -0.475
+      },
+      {
+        "field": "CabinType",
+        "value": "Interior",
+        "count": 5537,
+        "share_pct": 27.685,
+        "survived": 1061,
+        "survival_rate_pct": 19.162,
+        "lift_vs_overall_pp": -8.263
+      },
+      {
+        "field": "CabinType",
+        "value": "Shared",
+        "count": 5273,
+        "share_pct": 26.365,
+        "survived": 462,
+        "survival_rate_pct": 8.7616,
+        "lift_vs_overall_pp": -18.6634
+      }
+    ],
+    "EmergencyPriority": [
+      {
+        "field": "EmergencyPriority",
+        "value": "Low",
+        "count": 10709,
+        "share_pct": 53.545,
+        "survived": 3066,
+        "survival_rate_pct": 28.6301,
+        "lift_vs_overall_pp": 1.2051
+      },
+      {
+        "field": "EmergencyPriority",
+        "value": "Critical",
+        "count": 710,
+        "share_pct": 3.55,
+        "survived": 188,
+        "survival_rate_pct": 26.4789,
+        "lift_vs_overall_pp": -0.9461
+      },
+      {
+        "field": "EmergencyPriority",
+        "value": "Medium",
+        "count": 6911,
+        "share_pct": 34.555,
+        "survived": 1823,
+        "survival_rate_pct": 26.3782,
+        "lift_vs_overall_pp": -1.0468
+      },
+      {
+        "field": "EmergencyPriority",
+        "value": "High",
+        "count": 1670,
+        "share_pct": 8.35,
+        "survived": 408,
+        "survival_rate_pct": 24.4311,
+        "lift_vs_overall_pp": -2.9939
+      }
+    ],
+    "MobilityStatus": [
+      {
+        "field": "MobilityStatus",
+        "value": "Wheelchair",
+        "count": 282,
+        "share_pct": 1.41,
+        "survived": 88,
+        "survival_rate_pct": 31.2057,
+        "lift_vs_overall_pp": 3.7807
+      },
+      {
+        "field": "MobilityStatus",
+        "value": "Mobile",
+        "count": 18442,
+        "share_pct": 92.21,
+        "survived": 5081,
+        "survival_rate_pct": 27.5512,
+        "lift_vs_overall_pp": 0.1262
+      },
+      {
+        "field": "MobilityStatus",
+        "value": "Assisted",
+        "count": 1276,
+        "share_pct": 6.38,
+        "survived": 316,
+        "survival_rate_pct": 24.7649,
+        "lift_vs_overall_pp": -2.6601
+      }
+    ],
+    "SocialClass": [
+      {
+        "field": "SocialClass",
+        "value": "Upper",
+        "count": 4807,
+        "share_pct": 24.035,
+        "survived": 3266,
+        "survival_rate_pct": 67.9426,
+        "lift_vs_overall_pp": 40.5176
+      },
+      {
+        "field": "SocialClass",
+        "value": "Middle",
+        "count": 4198,
+        "share_pct": 20.99,
+        "survived": 1222,
+        "survival_rate_pct": 29.1091,
+        "lift_vs_overall_pp": 1.6841
+      },
+      {
+        "field": "SocialClass",
+        "value": "Working",
+        "count": 10995,
+        "share_pct": 54.975,
+        "survived": 997,
+        "survival_rate_pct": 9.0678,
+        "lift_vs_overall_pp": -18.3572
+      }
+    ],
+    "WealthCategory": [
+      {
+        "field": "WealthCategory",
+        "value": "Upper Middle",
+        "count": 2437,
+        "share_pct": 12.185,
+        "survived": 1658,
+        "survival_rate_pct": 68.0345,
+        "lift_vs_overall_pp": 40.6095
+      },
+      {
+        "field": "WealthCategory",
+        "value": "Wealthy",
+        "count": 2370,
+        "share_pct": 11.85,
+        "survived": 1608,
+        "survival_rate_pct": 67.8481,
+        "lift_vs_overall_pp": 40.4231
+      },
+      {
+        "field": "WealthCategory",
+        "value": "Middle Class",
+        "count": 2097,
+        "share_pct": 10.485,
+        "survived": 594,
+        "survival_rate_pct": 28.3262,
+        "lift_vs_overall_pp": 0.9012
+      },
+      {
+        "field": "WealthCategory",
+        "value": "Working Class",
+        "count": 3280,
+        "share_pct": 16.4,
+        "survived": 737,
+        "survival_rate_pct": 22.4695,
+        "lift_vs_overall_pp": -4.9555
+      },
+      {
+        "field": "WealthCategory",
+        "value": "Poor",
+        "count": 9816,
+        "share_pct": 49.08,
+        "survived": 888,
+        "survival_rate_pct": 9.0465,
+        "lift_vs_overall_pp": -18.3785
+      }
+    ],
+    "EmergencyResponseBehavior": [
+      {
+        "field": "EmergencyResponseBehavior",
+        "value": "Confused",
+        "count": 1625,
+        "share_pct": 8.125,
+        "survived": 478,
+        "survival_rate_pct": 29.4154,
+        "lift_vs_overall_pp": 1.9904
+      },
+      {
+        "field": "EmergencyResponseBehavior",
+        "value": "Self-Preserving",
+        "count": 2591,
+        "share_pct": 12.955,
+        "survived": 731,
+        "survival_rate_pct": 28.213,
+        "lift_vs_overall_pp": 0.788
+      },
+      {
+        "field": "EmergencyResponseBehavior",
+        "value": "Calm",
+        "count": 6921,
+        "share_pct": 34.605,
+        "survived": 1902,
+        "survival_rate_pct": 27.4816,
+        "lift_vs_overall_pp": 0.0566
+      },
+      {
+        "field": "EmergencyResponseBehavior",
+        "value": "Helpful",
+        "count": 3898,
+        "share_pct": 19.49,
+        "survived": 1058,
+        "survival_rate_pct": 27.1421,
+        "lift_vs_overall_pp": -0.2829
+      },
+      {
+        "field": "EmergencyResponseBehavior",
+        "value": "Panicked",
+        "count": 3512,
+        "share_pct": 17.56,
+        "survived": 938,
+        "survival_rate_pct": 26.7084,
+        "lift_vs_overall_pp": -0.7166
+      },
+      {
+        "field": "EmergencyResponseBehavior",
+        "value": "Frozen",
+        "count": 1453,
+        "share_pct": 7.265,
+        "survived": 378,
+        "survival_rate_pct": 26.0151,
+        "lift_vs_overall_pp": -1.4099
+      }
+    ],
+    "LifeboatAssigned": [
+      {
+        "field": "LifeboatAssigned",
+        "value": "1",
+        "count": 5191,
+        "share_pct": 25.955,
+        "survived": 5191,
+        "survival_rate_pct": 100.0,
+        "lift_vs_overall_pp": 72.575
+      },
+      {
+        "field": "LifeboatAssigned",
+        "value": "0",
+        "count": 14809,
+        "share_pct": 74.045,
+        "survived": 294,
+        "survival_rate_pct": 1.9853,
+        "lift_vs_overall_pp": -25.4397
+      }
+    ],
+    "EmergencyAlarmHeard": [
+      {
+        "field": "EmergencyAlarmHeard",
+        "value": "1",
+        "count": 17099,
+        "share_pct": 85.495,
+        "survived": 4705,
+        "survival_rate_pct": 27.5162,
+        "lift_vs_overall_pp": 0.0912
+      },
+      {
+        "field": "EmergencyAlarmHeard",
+        "value": "0",
+        "count": 2901,
+        "share_pct": 14.505,
+        "survived": 780,
+        "survival_rate_pct": 26.8873,
+        "lift_vs_overall_pp": -0.5377
+      }
+    ],
+    "LifeJacketAvailable": [
+      {
+        "field": "LifeJacketAvailable",
+        "value": "0",
+        "count": 2054,
+        "share_pct": 10.27,
+        "survived": 580,
+        "survival_rate_pct": 28.2376,
+        "lift_vs_overall_pp": 0.8126
+      },
+      {
+        "field": "LifeJacketAvailable",
+        "value": "1",
+        "count": 17946,
+        "share_pct": 89.73,
+        "survived": 4905,
+        "survival_rate_pct": 27.332,
+        "lift_vs_overall_pp": -0.093
+      }
+    ],
+    "EvacuationCompleted": [
+      {
+        "field": "EvacuationCompleted",
+        "value": "1",
+        "count": 5485,
+        "share_pct": 27.425,
+        "survived": 5485,
+        "survival_rate_pct": 100.0,
+        "lift_vs_overall_pp": 72.575
+      },
+      {
+        "field": "EvacuationCompleted",
+        "value": "0",
+        "count": 14515,
+        "share_pct": 72.575,
+        "survived": 0,
+        "survival_rate_pct": 0.0,
+        "lift_vs_overall_pp": -27.425
+      }
+    ]
+  },
+  "visualization_recommendations": [
+    "主视图采用舱等 × 性别分组条形图或热力图，突出两个主分界。",
+    "年龄使用分布与生还率双轴图，并单独标注缺失年龄。",
+    "港口放在航程地图中强调登船结构和地理叙事，不单独宣称港口效应。",
+    "船体剖面按 ShipDeck、ShipSection、CabinType 着色或筛选。",
+    "救生艇、撤离完成和生存概率分数归入结果或流程视图，并显式提示结果泄漏。",
+    "所有交互筛选应共享同一份清洗后数据，避免图表口径不一致。"
+  ]
+}

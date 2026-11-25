@@ -1,0 +1,42 @@
+{
+  "source_file": "titanic_large_dataset(1).csv",
+  "row_count": 20000,
+  "raw_column_count": 141,
+  "clean_column_count": 34,
+  "duplicate_passenger_ids": 0,
+  "unique_passenger_ids": 20000,
+  "survived_count": 5485,
+  "deceased_count": 14515,
+  "overall_survival_rate_pct": 27.425,
+  "raw_missing_by_field": {
+    "Age": 600,
+    "CabinType": 4000,
+    "DistanceToLifeboat": 4000,
+    "RescueTime": 15887,
+    "Nationality": 800,
+    "CountryOfOrigin": 800,
+    "TravelPurpose": 1000
+  },
+  "clean_unknown_by_field": {
+    "CabinType": 4000,
+    "Nationality": 800,
+    "CountryOfOrigin": 800,
+    "TravelPurpose": 1000,
+    "AgeBand": 600
+  },
+  "invalid_values": {
+    "survived_not_0_or_1": 0,
+    "pclass_not_in_1_2_3": 0,
+    "negative_age": 0,
+    "negative_fare": 0
+  },
+  "preprocessing_rules": [
+    "Trim whitespace and normalize empty tokens to null.",
+    "Normalize Sex to Male/Female.",
+    "Normalize Embarked codes S/C/Q to port names.",
+    "Convert boolean text fields to 0/1 while retaining null for missing values.",
+    "Derive AgeBand at <13, 13-19, 20-59 and >=60 years.",
+    "Derive FareBand at <10, 10-29, 30-79, 80-199 and >=200.",
+    "Keep result-adjacent fields but classify them as result_leakage."
+  ]
+}

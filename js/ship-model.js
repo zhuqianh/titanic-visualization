@@ -1,0 +1,485 @@
+import * as THREE from "../assets/vendor/three.module.min.js";
+
+const COLORS = {
+  hullUpper: 0xece4d2,
+  hullLower: 0x6e2d26,
+  deck: 0xb68b55,
+  white: 0xf4eee2,
+  funnel: 0xc56a3d,
+  funnelTip: 0x171818,
+  window: 0xffd28a,
+  water: 0x163f50,
+};
+
+function createHullGeometry() {
+  const stations = 54;
+  const section = [
+    [1, 2.1],
+    [1, 1.25],
+    [0.98, 0.35],
+    [0.83, -0.7],
+    [0.5, -1.45],
+    [0, -1.72],
+    [-0.5, -1.45],
+    [-0.83, -0.7],
+    [-0.98, 0.35],
+    [-1, 1.25],
+    [-1, 2.1],
+  ];
+  const positions = [];
+  const colors = [];
+  const indices = [];
+
+  for (let stationIndex = 0; stationIndex < stations; stationIndex += 1) {
+    const t = stationIndex / (stations - 1);
+    const z = -16 + t * 32;
+    let halfWidth;
+    if (t > 0.5) {
+      const bow = (t - 0.5) * 2;
+      halfWidth = 4.3 * Math.pow(Math.max(0, 1 - bow), 0.42) + 0.025;
+    } else {
+      const stern = (0.5 - t) * 2;
+      halfWidth = 4.3 * (1 - Math.pow(stern, 2.2) * 0.75);
+    }
+    const sternLift = t < 0.1 ? (0.1 - t) * 1.6 : 0;
+
+    section.forEach(([xFactor, y]) => {
+      positions.push(xFactor * halfWidth, y + sternLift, z);
+      const lower = y < 0.2;
+      const color = new THREE.Color(
+        lower ? COLORS.hullLower : COLORS.hullUpper,
+      );
+      if (y < -0.8) color.multiplyScalar(0.8);
+      colors.push(color.r, color.g, color.b);
+    });
+  }
+
+  for (let stationIndex = 0; stationIndex < stations - 1; stationIndex += 1) {
+    for (let sectionIndex = 0; sectionIndex < section.length - 1; sectionIndex += 1) {
+      const a = stationIndex * section.length + sectionIndex;
+      const b = a + section.length;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3),
+  );
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function addBox(group, size, position, material, rotation = null) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+  mesh.position.set(...position);
+  if (rotation) mesh.rotation.set(...rotation);
+  group.add(mesh);
+  return mesh;
+}
+
+function addCylinder(group, radius, height, position, material, segments = 20) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, height, segments),
+    material,
+  );
+  mesh.position.set(...position);
+  group.add(mesh);
+  return mesh;
+}
+
+export class TitanicShip {
+  constructor(container) {
+    this.container = container;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.setClearColor(0x0c2633, 0);
+    container.appendChild(this.renderer.domElement);
+
+    this.clock = new THREE.Clock();
+    this.cameraState = {
+      theta: Math.PI / 2.15,
+      phi: 1.17,
+      radius: 43,
+    };
+    this.targetCameraState = { ...this.cameraState };
+    this.pointer = {
+      down: false,
+      x: 0,
+      y: 0,
+      velocityX: 0,
+      velocityY: 0,
+    };
+    this.night = false;
+    this.autoRotate = true;
+    this.lastInteraction = performance.now();
+    this.windowLights = [];
+    this.stars = null;
+
+    this.buildScene();
+    this.buildLights();
+    this.bindEvents();
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+    this.resize();
+    this.animate();
+  }
+
+  buildScene() {
+    this.ship = new THREE.Group();
+    this.ship.rotation.y = -0.08;
+    this.scene.add(this.ship);
+
+    const hullMaterial = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.73,
+      metalness: 0.12,
+    });
+    const hull = new THREE.Mesh(createHullGeometry(), hullMaterial);
+    this.ship.add(hull);
+
+    const cream = new THREE.MeshStandardMaterial({
+      color: COLORS.white,
+      roughness: 0.63,
+      metalness: 0.08,
+    });
+    const deckMaterial = new THREE.MeshStandardMaterial({
+      color: COLORS.deck,
+      roughness: 0.88,
+    });
+    const dark = new THREE.MeshStandardMaterial({
+      color: 0x222a29,
+      roughness: 0.68,
+      metalness: 0.18,
+    });
+    const funnelMaterial = new THREE.MeshStandardMaterial({
+      color: COLORS.funnel,
+      roughness: 0.6,
+      metalness: 0.08,
+    });
+    const funnelTipMaterial = new THREE.MeshStandardMaterial({
+      color: COLORS.funnelTip,
+      roughness: 0.74,
+    });
+
+    addBox(this.ship, [7.5, 0.22, 22.5], [0, 2.08, -0.25], deckMaterial);
+    addBox(this.ship, [6.7, 1.12, 19.6], [0, 2.68, -0.6], cream);
+    addBox(this.ship, [5.7, 0.75, 14.4], [0, 3.58, -1.0], cream);
+    addBox(this.ship, [5.1, 0.62, 8.6], [0, 4.2, -1.7], cream);
+    addBox(this.ship, [4.3, 0.55, 3.1], [0, 4.75, 4.45], cream);
+
+    const bridgeMaterial = new THREE.MeshStandardMaterial({
+      color: 0x7f6850,
+      roughness: 0.72,
+    });
+    addBox(this.ship, [4.01, 0.27, 0.52], [0, 4.79, 6.0], bridgeMaterial);
+
+    const funnelZ = [6.3, 3.45, 0.4, -2.85];
+    funnelZ.forEach((z, index) => {
+      const funnel = addCylinder(
+        this.ship,
+        index === 0 ? 0.72 : 0.68,
+        3.0,
+        [0, 6.05, z],
+        funnelMaterial,
+        22,
+      );
+      funnel.rotation.x = -0.055;
+      const tip = addCylinder(
+        this.ship,
+        index === 0 ? 0.735 : 0.695,
+        0.62,
+        [0, 7.44, z - 0.17],
+        funnelTipMaterial,
+        22,
+      );
+      tip.rotation.x = -0.055;
+      const stay = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.022, 4.1, 5),
+        dark,
+      );
+      stay.position.set(0, 6.05, z);
+      stay.rotation.z = 0.62;
+      this.ship.add(stay);
+    });
+
+    [8.4, -9.0].forEach((z, index) => {
+      const mast = addCylinder(
+        this.ship,
+        index === 0 ? 0.075 : 0.06,
+        index === 0 ? 6.1 : 5.1,
+        [0, index === 0 ? 5.75 : 5.0, z],
+        dark,
+        8,
+      );
+      mast.rotation.x = index === 0 ? -0.03 : 0.03;
+      addBox(
+        this.ship,
+        [0.9, 0.06, 0.06],
+        [0, index === 0 ? 7.2 : 6.5, z],
+        dark,
+      );
+    });
+
+    const boatMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd7d4c5,
+      roughness: 0.86,
+    });
+    for (let index = 0; index < 8; index += 1) {
+      const z = 4.8 - index * 1.36;
+      [-3.8, 3.8].forEach((x) => {
+        const boat = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.16, 0.72, 4, 10),
+          boatMaterial,
+        );
+        boat.position.set(x, 3.64, z);
+        boat.rotation.z = Math.PI / 2;
+        boat.rotation.y = Math.PI / 2;
+        this.ship.add(boat);
+      });
+    }
+
+    const railMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd8d1c2,
+      roughness: 0.75,
+    });
+    [-3.82, 3.82].forEach((x) => {
+      addBox(this.ship, [0.03, 0.42, 19.1], [x, 3.54, -0.6], railMaterial);
+    });
+
+    const windowGeometry = new THREE.SphereGeometry(0.052, 8, 8);
+    const litMaterial = new THREE.MeshBasicMaterial({
+      color: 0x4b3b30,
+      transparent: true,
+      opacity: 0.82,
+    });
+    for (let index = 0; index < 62; index += 1) {
+      const z = 8.8 - index * 0.31;
+      const taper = Math.max(0.35, 1 - Math.abs((z + 2) / 25));
+      [-1, 1].forEach((side) => {
+        const light = new THREE.Mesh(windowGeometry, litMaterial.clone());
+        light.position.set(side * (3.86 * taper + 0.03), 2.75, z);
+        light.userData.baseOpacity = 0.76;
+        this.ship.add(light);
+        this.windowLights.push(light);
+      });
+    }
+
+    const propellerMaterial = new THREE.MeshStandardMaterial({
+      color: 0x8c7452,
+      roughness: 0.48,
+      metalness: 0.52,
+    });
+    [-0.9, 0, 0.9].forEach((x) => {
+      const propeller = new THREE.Mesh(
+        new THREE.ConeGeometry(0.25, 0.85, 4),
+        propellerMaterial,
+      );
+      propeller.position.set(x, -0.22, -16.28);
+      propeller.rotation.x = Math.PI / 2;
+      this.ship.add(propeller);
+    });
+
+    const waterMaterial = new THREE.MeshStandardMaterial({
+      color: COLORS.water,
+      transparent: true,
+      opacity: 0.78,
+      roughness: 0.28,
+      metalness: 0.18,
+      side: THREE.DoubleSide,
+    });
+    this.water = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120, 40, 40),
+      waterMaterial,
+    );
+    this.water.rotation.x = -Math.PI / 2;
+    this.water.position.y = -0.82;
+    this.scene.add(this.water);
+
+    const starGeometry = new THREE.BufferGeometry();
+    const starPositions = [];
+    for (let index = 0; index < 420; index += 1) {
+      starPositions.push(
+        THREE.MathUtils.randFloatSpread(82),
+        THREE.MathUtils.randFloat(7, 38),
+        THREE.MathUtils.randFloatSpread(82),
+      );
+    }
+    starGeometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(starPositions, 3),
+    );
+    this.stars = new THREE.Points(
+      starGeometry,
+      new THREE.PointsMaterial({
+        color: 0xf8e7c3,
+        size: 0.08,
+        transparent: true,
+        opacity: 0.36,
+        sizeAttenuation: true,
+      }),
+    );
+    this.scene.add(this.stars);
+  }
+
+  buildLights() {
+    this.ambient = new THREE.HemisphereLight(0xcce4e5, 0x10252e, 1.55);
+    this.scene.add(this.ambient);
+    this.keyLight = new THREE.DirectionalLight(0xfff0d7, 2.6);
+    this.keyLight.position.set(18, 27, 20);
+    this.scene.add(this.keyLight);
+    this.rimLight = new THREE.DirectionalLight(0x6aa6a7, 1.0);
+    this.rimLight.position.set(-22, 10, -18);
+    this.scene.add(this.rimLight);
+  }
+
+  bindEvents() {
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener("pointerdown", (event) => {
+      this.pointer.down = true;
+      this.pointer.x = event.clientX;
+      this.pointer.y = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+      this.lastInteraction = performance.now();
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!this.pointer.down) return;
+      const dx = event.clientX - this.pointer.x;
+      const dy = event.clientY - this.pointer.y;
+      this.targetCameraState.theta -= dx * 0.008;
+      this.targetCameraState.phi = THREE.MathUtils.clamp(
+        this.targetCameraState.phi + dy * 0.006,
+        0.35,
+        1.5,
+      );
+      this.pointer.x = event.clientX;
+      this.pointer.y = event.clientY;
+      this.autoRotate = false;
+      this.lastInteraction = performance.now();
+    });
+    const release = (event) => {
+      this.pointer.down = false;
+      if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    };
+    canvas.addEventListener("pointerup", release);
+    canvas.addEventListener("pointercancel", release);
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        this.targetCameraState.radius = THREE.MathUtils.clamp(
+          this.targetCameraState.radius + event.deltaY * 0.015,
+          30,
+          58,
+        );
+        this.lastInteraction = performance.now();
+      },
+      { passive: false },
+    );
+  }
+
+  setView(view) {
+    this.autoRotate = false;
+    this.lastInteraction = performance.now();
+    if (view === "profile") {
+      this.targetCameraState = {
+        theta: Math.PI / 2.12,
+        phi: 1.18,
+        radius: 43,
+      };
+    } else if (view === "bow") {
+      this.targetCameraState = {
+        theta: -0.28,
+        phi: 1.2,
+        radius: 40,
+      };
+    } else {
+      this.targetCameraState = {
+        theta: Math.PI * 0.92,
+        phi: 0.46,
+        radius: 48,
+      };
+    }
+  }
+
+  setNight(enabled) {
+    this.night = enabled;
+    this.keyLight.intensity = enabled ? 0.8 : 2.6;
+    this.rimLight.intensity = enabled ? 1.9 : 1.0;
+    this.ambient.intensity = enabled ? 0.62 : 1.55;
+    this.ambient.color.set(enabled ? 0x244457 : 0xcce4e5);
+    this.renderer.toneMappingExposure = enabled ? 0.88 : 1.05;
+    this.windowLights.forEach((light) => {
+      light.material.color.set(enabled ? COLORS.window : 0x4b3b30);
+      light.material.opacity = enabled ? 1 : 0.82;
+    });
+    if (this.stars) this.stars.material.opacity = enabled ? 0.8 : 0.23;
+    this.water.material.color.set(enabled ? 0x0b2836 : COLORS.water);
+  }
+
+  resize() {
+    const width = Math.max(this.container.clientWidth, 1);
+    const height = Math.max(this.container.clientHeight, 1);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
+  }
+
+  animate = () => {
+    this.animationFrame = requestAnimationFrame(this.animate);
+    const delta = Math.min(this.clock.getDelta(), 0.05);
+    const now = performance.now();
+
+    if (!this.pointer.down && !this.autoRotate && now - this.lastInteraction > 7000) {
+      this.autoRotate = true;
+    }
+    if (this.autoRotate && !this.pointer.down) {
+      this.targetCameraState.theta += delta * 0.075;
+    }
+
+    this.cameraState.theta +=
+      (this.targetCameraState.theta - this.cameraState.theta) * 0.07;
+    this.cameraState.phi +=
+      (this.targetCameraState.phi - this.cameraState.phi) * 0.07;
+    this.cameraState.radius +=
+      (this.targetCameraState.radius - this.cameraState.radius) * 0.06;
+
+    const spherical = new THREE.Spherical(
+      this.cameraState.radius,
+      this.cameraState.phi,
+      this.cameraState.theta,
+    );
+    const position = new THREE.Vector3().setFromSpherical(spherical);
+    this.camera.position.copy(position);
+    this.camera.position.y += 0.8;
+    this.camera.lookAt(0, 1.5, 0);
+
+    const time = now * 0.00012;
+    this.water.position.y = -0.82 + Math.sin(time * 1.8) * 0.035;
+    this.stars.rotation.y += delta * 0.003;
+
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  destroy() {
+    cancelAnimationFrame(this.animationFrame);
+    this.resizeObserver?.disconnect();
+    this.renderer.dispose();
+    this.container.innerHTML = "";
+  }
+}
