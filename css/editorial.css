@@ -1315,7 +1315,7 @@ img {
 .ship-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 270px;
-  min-height: 0;
+  min-height: clamp(460px, 54vh, 560px);
   overflow: hidden;
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
@@ -1546,6 +1546,11 @@ img {
   min-height: 150px;
   padding-top: 12px;
   border-top: 1px solid var(--ink);
+}
+
+.spread-vessel .spread-content {
+  grid-template-rows: auto auto auto;
+  align-content: start;
 }
 
 .deck-copy h3 {
@@ -2084,6 +2089,11 @@ img {
   font-size: 12px;
 }
 
+.chart-frame svg {
+  height: auto;
+  min-height: 0;
+}
+
 .chart-label {
   font-size: 10px;
 }
@@ -2227,8 +2237,9 @@ img {
 
 .feature-number {
   margin-bottom: var(--spacing-10);
-  font-size: clamp(65px, 7vw, 109px);
+  font-size: clamp(48px, 4.5vw, 72px);
   line-height: var(--leading-heading-lg);
+  overflow-wrap: anywhere;
 }
 
 .evacuation-feature > p {
@@ -2435,6 +2446,15 @@ img {
 
   .survival-grid {
     grid-template-columns: 1fr;
+  }
+
+  .voyage-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .port-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
   }
 
   .kpi-grid {
@@ -2661,7 +2681,7 @@ img {
 
   .chapter-heading {
     display: grid;
-    grid-template-columns: 58px 1fr;
+    grid-template-columns: 72px minmax(0, 1fr);
     gap: 12px;
   }
 

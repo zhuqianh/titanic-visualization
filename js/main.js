@@ -359,6 +359,8 @@ function setSpread(index, behavior = "smooth") {
       spread.setAttribute("aria-hidden", String(!active));
       spread.inert = !active;
     });
+    const activeContent = spreads[nextIndex].querySelector(".spread-content");
+    if (activeContent) activeContent.scrollTop = 0;
   } else {
     spreads.forEach((spread) => {
       spread.classList.remove("is-active", "is-before", "is-after");
