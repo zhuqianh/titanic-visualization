@@ -10,8 +10,9 @@ import {
 } from "./data-contract.js";
 import {
   renderAgeChart,
-  renderCabinChart,
   renderClassSexChart,
+  renderDeckChart,
+  renderDeckLegend,
   renderFareChart,
   renderFamilyChart,
   renderKpis,
@@ -21,6 +22,7 @@ import {
   renderScoreSummary,
   renderSummaryTable,
 } from "./charts.js";
+import { DECK_ZONES } from "./deck-config.js";
 import { TitanicShip } from "./ship-model.js";
 import { VoyageMap } from "./voyage-map.js";
 
@@ -36,7 +38,10 @@ const dom = {
   ageChart: document.querySelector("#ageChart"),
   fareChart: document.querySelector("#fareChart"),
   familyChart: document.querySelector("#familyChart"),
-  cabinChart: document.querySelector("#cabinChart"),
+  shipDeckChart: document.querySelector("#shipDeckChart"),
+  deckZoneLegend: document.querySelector("#deckZoneLegend"),
+  deckReadout: document.querySelector("#deckReadout"),
+  deckInsight: document.querySelector("#deckInsight"),
   voyageMap: document.querySelector("#voyageMap"),
   portPanel: document.querySelector("#portPanel"),
   riskList: document.querySelector("#riskList"),
@@ -45,7 +50,6 @@ const dom = {
   summaryTable: document.querySelector("#summaryTable"),
   classInsight: document.querySelector("#classInsight"),
   fareInsight: document.querySelector("#fareInsight"),
-  cabinInsight: document.querySelector("#cabinInsight"),
   lifeboatInsight: document.querySelector("#lifeboatInsight"),
   lifeboatRate: document.querySelector("#lifeboatRate"),
   medianAge: document.querySelector("#medianAge"),
@@ -77,6 +81,9 @@ let dictionaries = null;
 let voyageMap = null;
 let ship = null;
 let spreadIndex = 0;
+let selectedDeck = null;
+let hoveredDeck = null;
+let currentDeckData = [];
 
 function refreshIcons() {
   window.lucide?.createIcons({ attrs: { "stroke-width": 1.6 } });
@@ -183,36 +190,6 @@ function updateFareInsight(rows) {
   )}，相差 ${(upperRate - lowerRate).toFixed(1)} 个百分点。`;
 }
 
-function updateCabinInsight(rows) {
-  const labels = {
-    Suite: "套房",
-    Balcony: "阳台舱",
-    Oceanview: "海景舱",
-    Interior: "内舱",
-    Shared: "合住舱",
-    Unknown: "未知舱型",
-  };
-  const groups = dictionaries.cabinType
-    .map((label, index) => {
-      const segment = rows.filter((row) => row[FIELD.cabinType] === index);
-      return { label, count: segment.length, rate: survivalRate(segment) };
-    })
-    .filter((group) => group.count && group.label !== "Unknown")
-    .sort((a, b) => b.rate - a.rate);
-
-  if (groups.length < 2) {
-    dom.cabinInsight.textContent = "当前筛选下可用于比较的舱型不足。";
-    return;
-  }
-  const highest = groups[0];
-  const lowest = groups.at(-1);
-  dom.cabinInsight.innerHTML = `${labels[highest.label] || highest.label}生还率最高，为 <strong>${formatPercent(
-    highest.rate,
-  )}</strong>；${labels[lowest.label] || lowest.label}最低，为 ${formatPercent(
-    lowest.rate,
-  )}。`;
-}
-
 function updateLifeboatInsight(rows) {
   const assignedRows = rows.filter(
     (row) => row[FIELD.lifeboatAssigned] === 1,
@@ -236,6 +213,83 @@ function updateTextField(element, value) {
   if (element) element.textContent = value;
 }
 
+function buildDeckData(rows, dataDictionaries) {
+  return DECK_ZONES.map((zone) => {
+    const deckIndex = dataDictionaries.deck.indexOf(zone.code);
+    const segment =
+      deckIndex < 0
+        ? []
+        : rows.filter((row) => row[FIELD.deck] === deckIndex);
+    return {
+      ...zone,
+      count: segment.length,
+      rate: survivalRate(segment),
+    };
+  }).filter((item) => item.count > 0);
+}
+
+function updateDeckReadout() {
+  if (!dom.deckReadout) return;
+  const activeCode = hoveredDeck || selectedDeck;
+  const activeDeck = currentDeckData.find(
+    (item) => item.code === activeCode,
+  );
+  if (!activeDeck) {
+    dom.deckReadout.innerHTML = "<span>甲板区域</span><strong>—</strong>";
+    return;
+  }
+  dom.deckReadout.innerHTML = `
+    <span>${activeDeck.label}${hoveredDeck ? " · 悬停" : ""}</span>
+    <strong>${formatPercent(activeDeck.rate, 2)}</strong>
+    <small>${formatNumber(activeDeck.count)} 人</small>
+  `;
+}
+
+function applyDeckState() {
+  renderDeckChart(dom.shipDeckChart, currentDeckData, selectedDeck);
+  renderDeckLegend(dom.deckZoneLegend, currentDeckData, selectedDeck);
+  if (dom.shipScene) {
+    dom.shipScene.dataset.selectedDeck = selectedDeck || "";
+  }
+  ship?.setDeckData(currentDeckData, selectedDeck);
+  updateDeckReadout();
+  refreshIcons();
+}
+
+function selectDeck(deckCode) {
+  if (!currentDeckData.some((item) => item.code === deckCode)) return;
+  selectedDeck = deckCode;
+  hoveredDeck = null;
+  applyDeckState();
+}
+
+function updateDeckView(rows) {
+  currentDeckData = buildDeckData(rows, dictionaries);
+  if (!currentDeckData.length) {
+    selectedDeck = null;
+    applyDeckState();
+    if (dom.deckInsight) dom.deckInsight.textContent = "当前筛选下暂无甲板样本。";
+    return;
+  }
+  if (!currentDeckData.some((item) => item.code === selectedDeck)) {
+    selectedDeck = [...currentDeckData].sort((a, b) => b.rate - a.rate)[0]
+      .code;
+  }
+  applyDeckState();
+
+  const highest = [...currentDeckData].sort((a, b) => b.rate - a.rate)[0];
+  const lowest = [...currentDeckData].sort((a, b) => a.rate - b.rate)[0];
+  if (dom.deckInsight) {
+    dom.deckInsight.innerHTML = `${highest.label}生还率最高，为 <strong>${formatPercent(
+      highest.rate,
+      2,
+    )}</strong>；${lowest.label}最低，为 ${formatPercent(
+      lowest.rate,
+      2,
+    )}。选择甲板后，3D 色带与下方条形同步高亮。`;
+  }
+}
+
 function update() {
   const rows = filterPassengers(allRows, filters);
   updateSegments("sex", filters.sex);
@@ -251,7 +305,7 @@ function update() {
   renderAgeChart(dom.ageChart, rows);
   renderFareChart(dom.fareChart, rows);
   renderFamilyChart(dom.familyChart, rows);
-  renderCabinChart(dom.cabinChart, rows, dictionaries);
+  updateDeckView(rows);
   renderRiskList(dom.riskList, rows);
   renderMobilityBars(dom.mobilityBars, rows, dictionaries);
   renderScoreSummary(dom.scoreSummary, rows);
@@ -283,7 +337,6 @@ function update() {
 
   updateClassInsight(rows);
   updateFareInsight(rows);
-  updateCabinInsight(rows);
   updateLifeboatInsight(rows);
   refreshIcons();
 }
@@ -492,9 +545,37 @@ function bindShipControls() {
   });
 }
 
+function bindDeckInteractions() {
+  const activateFromTarget = (target) => {
+    const deckTarget = target.closest("[data-deck-code]");
+    if (deckTarget) selectDeck(deckTarget.dataset.deckCode);
+  };
+
+  dom.shipDeckChart.addEventListener("click", (event) => {
+    activateFromTarget(event.target);
+  });
+  dom.shipDeckChart.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const deckTarget = event.target.closest("[data-deck-code]");
+    if (!deckTarget) return;
+    event.preventDefault();
+    selectDeck(deckTarget.dataset.deckCode);
+  });
+  dom.deckZoneLegend.addEventListener("click", (event) => {
+    activateFromTarget(event.target);
+  });
+}
+
 function initShip() {
   try {
-    ship = new TitanicShip(dom.shipScene);
+    ship = new TitanicShip(dom.shipScene, {
+      onDeckSelect: selectDeck,
+      onDeckHover: (deckCode) => {
+        hoveredDeck = deckCode;
+        updateDeckReadout();
+      },
+    });
+    ship.setDeckData(currentDeckData, selectedDeck);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       ship.autoRotate = false;
     }
@@ -542,6 +623,7 @@ async function boot() {
     bindFilters();
     bindTooltips();
     bindShipControls();
+    bindDeckInteractions();
     bindHorizontalReader();
     initShip();
     initNavigation();

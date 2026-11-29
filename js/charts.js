@@ -1,4 +1,5 @@
 import { FIELD, survivalRate } from "./data-contract.js";
+import { DECK_ZONES } from "./deck-config.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -590,92 +591,6 @@ export function renderFamilyChart(svg, rows) {
   });
 }
 
-export function renderCabinChart(svg, rows, dictionaries) {
-  clearSvg(svg);
-  const cabinIndex = FIELD.cabinType;
-  const groups = dictionaries.cabinType
-    .map((name, index) => {
-      const groupRows = rows.filter((row) => row[cabinIndex] === index);
-      return { name, rows: groupRows, rate: survivalRate(groupRows) };
-    })
-    .filter((group) => group.rows.length)
-    .sort((a, b) => b.rate - a.rate);
-
-  if (!groups.length) {
-    emptyChart(svg, "当前筛选下暂无舱型样本");
-    return;
-  }
-
-  const width = 760;
-  const rowHeight = 38;
-  const height = Math.max(210, groups.length * rowHeight + 30);
-  const margin = { top: 5, right: 62, bottom: 18, left: 106 };
-  const innerWidth = width - margin.left - margin.right;
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-
-  [0, 25, 50, 75, 100].forEach((tick) => {
-    const x = margin.left + (tick / 100) * innerWidth;
-    svg.appendChild(
-      svgElement("line", {
-        x1: x,
-        x2: x,
-        y1: 0,
-        y2: height - margin.bottom,
-        class: tick === 0 ? "chart-axis-line" : "chart-grid-line",
-      }),
-    );
-  });
-
-  const translatedNames = {
-    Unknown: "未知",
-    Oceanview: "海景舱",
-    Interior: "内舱",
-    Shared: "合住舱",
-    Suite: "套房",
-    Balcony: "阳台舱",
-  };
-
-  groups.forEach((group, index) => {
-    const y = margin.top + index * rowHeight;
-    const color =
-      group.rate >= 55
-        ? COLORS.survived
-        : group.rate >= 25
-          ? COLORS.ochre
-          : COLORS.male;
-    const label = svgElement("text", {
-      x: 0,
-      y: y + 18,
-      class: "chart-label-strong",
-    });
-    label.textContent = translatedNames[group.name] || group.name;
-    svg.appendChild(label);
-
-    const bar = svgElement("rect", {
-      x: margin.left,
-      y: y + 6,
-      width: (group.rate / 100) * innerWidth,
-      height: 18,
-      rx: 2,
-      fill: color,
-      class: "chart-bar",
-    });
-    addTooltipText(
-      bar,
-      `${translatedNames[group.name] || group.name} · ${formatPercent(group.rate)} · ${formatNumber(group.rows.length)} 人`,
-    );
-    svg.appendChild(bar);
-
-    const value = svgElement("text", {
-      x: width - margin.right + 12,
-      y: y + 20,
-      class: "chart-value",
-    });
-    value.textContent = formatPercent(group.rate);
-    svg.appendChild(value);
-  });
-}
-
 export function renderPortPanel(container, rows, dictionaries, activePort) {
   const translatedNames = {
     Southampton: "南安普顿",
@@ -924,4 +839,105 @@ export function renderSummaryTable(container, rows, dictionaries) {
       <tbody>${bodyRows.join("")}</tbody>
     </table>
   `;
+}
+
+export function renderDeckChart(svg, deckData, selectedDeck = null) {
+  clearSvg(svg);
+  if (!deckData.length) {
+    emptyChart(svg, "当前筛选下暂无甲板样本");
+    return;
+  }
+
+  const width = 760;
+  const height = 268;
+  const margin = { top: 8, right: 70, bottom: 20, left: 104 };
+  const innerWidth = width - margin.left - margin.right;
+  const rowHeight = 35;
+  const barHeight = 18;
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+  [0, 25, 50, 75, 100].forEach((tick) => {
+    const x = margin.left + (tick / 100) * innerWidth;
+    svg.appendChild(
+      svgElement("line", {
+        x1: x,
+        x2: x,
+        y1: 0,
+        y2: height - margin.bottom,
+        class: tick === 0 ? "chart-axis-line" : "chart-grid-line",
+      }),
+    );
+  });
+
+  deckData.forEach((item, index) => {
+    const y = margin.top + index * rowHeight;
+    const selected = selectedDeck === item.code;
+    const label = svgElement("text", {
+      x: 0,
+      y: y + 14,
+      class: "chart-label-strong",
+    });
+    label.textContent = `${item.code} 甲板`;
+    svg.appendChild(label);
+
+    const countLabel = svgElement("text", {
+      x: 0,
+      y: y + 29,
+      class: "chart-label",
+    });
+    countLabel.textContent = `${formatNumber(item.count)} 人`;
+    svg.appendChild(countLabel);
+
+    const bar = svgElement("rect", {
+      x: margin.left,
+      y: y + 4,
+      width: (item.rate / 100) * innerWidth,
+      height: barHeight,
+      rx: 1,
+      fill: item.color,
+      opacity:
+        selectedDeck === null || selected ? 1 : 0.28,
+      class: `chart-bar deck-bar ${selected ? "is-selected" : ""}`,
+      "data-deck-code": item.code,
+      role: "button",
+    });
+    addTooltipText(
+      bar,
+      `${item.label} · 生还率 ${formatPercent(item.rate, 2)} · ${formatNumber(item.count)} 人`,
+    );
+    bar.setAttribute("aria-label", `${item.label}生还率${formatPercent(item.rate, 2)}`);
+    svg.appendChild(bar);
+
+    const value = svgElement("text", {
+      x: width - margin.right + 12,
+      y: y + 17,
+      class: "chart-value",
+    });
+    value.textContent = formatPercent(item.rate);
+    svg.appendChild(value);
+  });
+}
+
+export function renderDeckLegend(container, deckData, selectedDeck) {
+  if (!deckData.length) {
+    container.innerHTML = "";
+    return;
+  }
+  container.innerHTML = deckData
+    .map(
+      (item) => `
+        <button
+          type="button"
+          class="deck-zone-chip ${selectedDeck === item.code ? "is-active" : ""}"
+          data-deck-code="${item.code}"
+          style="--deck-color:${item.color}"
+          aria-pressed="${selectedDeck === item.code}"
+        >
+          <i aria-hidden="true"></i>
+          <span>${item.code}</span>
+          <strong>${formatPercent(item.rate)}</strong>
+        </button>
+      `,
+    )
+    .join("");
 }

@@ -1,4 +1,5 @@
 import * as THREE from "../assets/vendor/three.module.min.js";
+import { DECK_ZONES } from "./deck-config.js";
 
 const COLORS = {
   hullUpper: 0xe2dedb,
@@ -92,8 +93,9 @@ function addCylinder(group, radius, height, position, material, segments = 20) {
 }
 
 export class TitanicShip {
-  constructor(container) {
+  constructor(container, options = {}) {
     this.container = container;
+    this.options = options;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
     this.renderer = new THREE.WebGLRenderer({
@@ -126,7 +128,13 @@ export class TitanicShip {
     this.autoRotate = true;
     this.lastInteraction = performance.now();
     this.windowLights = [];
+    this.deckGroups = new Map();
+    this.deckMaterials = new Map();
+    this.deckHitMeshes = [];
+    this.selectedDeck = null;
     this.stars = null;
+    this.raycaster = new THREE.Raycaster();
+    this.pointerNdc = new THREE.Vector2();
 
     this.buildScene();
     this.buildLights();
@@ -333,6 +341,46 @@ export class TitanicShip {
       }),
     );
     this.scene.add(this.stars);
+
+    this.buildDeckZones();
+  }
+
+  buildDeckZones() {
+    DECK_ZONES.forEach((zone) => {
+      const material = new THREE.MeshStandardMaterial({
+        color: zone.color,
+        emissive: zone.color,
+        emissiveIntensity: 0.08,
+        roughness: 0.48,
+        metalness: 0.16,
+        transparent: true,
+        opacity: 0.82,
+        side: THREE.DoubleSide,
+      });
+      this.deckMaterials.set(zone.code, material);
+
+      const group = new THREE.Group();
+      const sideGeometry = new THREE.BoxGeometry(0.11, 0.2, zone.length);
+      [-1, 1].forEach((side) => {
+        const sideBand = new THREE.Mesh(sideGeometry, material);
+        sideBand.position.set(side * zone.width, zone.y, zone.z);
+        sideBand.userData.deckCode = zone.code;
+        group.add(sideBand);
+        this.deckHitMeshes.push(sideBand);
+      });
+
+      const topBand = new THREE.Mesh(
+        new THREE.BoxGeometry(zone.width * 1.8, 0.035, zone.length * 0.96),
+        material,
+      );
+      topBand.position.set(0, zone.y + 0.11, zone.z);
+      topBand.userData.deckCode = zone.code;
+      group.add(topBand);
+      this.deckHitMeshes.push(topBand);
+
+      this.deckGroups.set(zone.code, group);
+      this.ship.add(group);
+    });
   }
 
   buildLights() {
@@ -350,6 +398,7 @@ export class TitanicShip {
     const canvas = this.renderer.domElement;
     canvas.addEventListener("pointerdown", (event) => {
       this.pointer.down = true;
+      this.pointer.moved = 0;
       this.pointer.x = event.clientX;
       this.pointer.y = event.clientY;
       canvas.setPointerCapture(event.pointerId);
@@ -359,6 +408,7 @@ export class TitanicShip {
       if (!this.pointer.down) return;
       const dx = event.clientX - this.pointer.x;
       const dy = event.clientY - this.pointer.y;
+      this.pointer.moved += Math.abs(dx) + Math.abs(dy);
       this.targetCameraState.theta -= dx * 0.008;
       this.targetCameraState.phi = THREE.MathUtils.clamp(
         this.targetCameraState.phi + dy * 0.006,
@@ -371,13 +421,32 @@ export class TitanicShip {
       this.lastInteraction = performance.now();
     });
     const release = (event) => {
+      const deckCode = this.deckAtEvent(event);
+      const clickedDeck = this.pointer.down && this.pointer.moved < 7;
       this.pointer.down = false;
       if (canvas.hasPointerCapture(event.pointerId)) {
         canvas.releasePointerCapture(event.pointerId);
       }
+      if (clickedDeck && deckCode) {
+        this.autoRotate = false;
+        this.lastInteraction = performance.now();
+        this.options.onDeckSelect?.(deckCode);
+      }
     };
     canvas.addEventListener("pointerup", release);
     canvas.addEventListener("pointercancel", release);
+    canvas.addEventListener("pointermove", (event) => {
+      if (this.pointer.down) return;
+      const deckCode = this.deckAtEvent(event);
+      canvas.style.cursor = deckCode ? "pointer" : "grab";
+      this.options.onDeckHover?.(deckCode);
+    });
+    canvas.addEventListener("pointerleave", () => {
+      if (!this.pointer.down) {
+        canvas.style.cursor = "grab";
+        this.options.onDeckHover?.(null);
+      }
+    });
     canvas.addEventListener(
       "wheel",
       (event) => {
@@ -391,6 +460,18 @@ export class TitanicShip {
       },
       { passive: false },
     );
+  }
+
+  deckAtEvent(event) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointerNdc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    const intersection = this.raycaster.intersectObjects(
+      this.deckHitMeshes,
+      false,
+    )[0];
+    return intersection?.object.userData.deckCode || null;
   }
 
   setView(view) {
@@ -430,6 +511,25 @@ export class TitanicShip {
     });
     if (this.stars) this.stars.material.opacity = enabled ? 0.8 : 0.23;
     this.water.material.color.set(enabled ? 0x0b2836 : COLORS.water);
+  }
+
+  setDeckData(deckData, selectedDeck = null) {
+    this.deckData = new Map(deckData.map((item) => [item.code, item]));
+    this.selectDeck(selectedDeck);
+  }
+
+  selectDeck(deckCode) {
+    this.selectedDeck = deckCode || null;
+    DECK_ZONES.forEach((zone) => {
+      const material = this.deckMaterials.get(zone.code);
+      if (!material) return;
+      const hasData = this.deckData?.has(zone.code);
+      const active = !this.selectedDeck || this.selectedDeck === zone.code;
+      material.color.set(hasData ? zone.color : 0x8a8178);
+      material.emissive.set(hasData ? zone.color : 0x8a8178);
+      material.opacity = hasData ? (active ? 0.96 : 0.26) : 0.12;
+      material.emissiveIntensity = active ? 0.22 : 0.04;
+    });
   }
 
   resize() {
@@ -472,6 +572,14 @@ export class TitanicShip {
     const time = now * 0.00012;
     this.water.position.y = -0.82 + Math.sin(time * 1.8) * 0.035;
     this.stars.rotation.y += delta * 0.003;
+
+    if (this.selectedDeck) {
+      const material = this.deckMaterials.get(this.selectedDeck);
+      if (material) {
+        material.emissiveIntensity =
+          0.24 + Math.sin(now * 0.004) * 0.08;
+      }
+    }
 
     this.renderer.render(this.scene, this.camera);
   };

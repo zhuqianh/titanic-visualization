@@ -323,8 +323,8 @@
                 <h2>船舱里的等级地图</h2>
               </div>
               <p>
-                这里使用概念性船体示意，把舱型与空间位置从表格带到可旋转的物体上。
-                它不是工程级复原。
+                完整船体按 A–G 甲板划分彩色区域，颜色与下方生还率条形图一一对应。
+                可点击船体色带或甲板标签查看数值。
               </p>
             </header>
 
@@ -345,7 +345,9 @@
               <aside class="ship-controls">
                 <p class="kicker">VESSEL PROFILE</p>
                 <h3>拖拽阅读船体</h3>
-                <p>转动船身，查看艏楼、烟囱、救生艇甲板与舰桥轮廓。</p>
+                <p>转动船身或点击色带，比较不同甲板的位置与生还率。</p>
+                <div class="deck-zone-legend" id="deckZoneLegend"></div>
+                <div class="deck-readout" id="deckReadout" aria-live="polite"></div>
                 <div class="segmented segmented-dark" id="shipViewControls">
                   <button type="button" class="is-active" data-view="profile">侧视</button>
                   <button type="button" data-view="bow">船艏</button>
@@ -361,12 +363,16 @@
 
             <div class="deck-analysis">
               <div class="deck-copy">
-                <p class="kicker">CABIN CLASS</p>
-                <h3>舱型差异</h3>
-                <p id="cabinInsight"></p>
+                <p class="kicker">SHIP DECK</p>
+                <h3>甲板生还率</h3>
+                <p id="deckInsight"></p>
               </div>
               <div class="chart-frame chart-frame-deck">
-                <svg id="cabinChart" role="img" aria-label="不同舱型的生还率"></svg>
+                <svg
+                  id="shipDeckChart"
+                  role="img"
+                  aria-label="A 至 G 甲板生还率，与三维船体色带对应"
+                ></svg>
               </div>
             </div>
           </div>
