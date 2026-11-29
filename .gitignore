@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local report render and browser QA output
+qa/
+report/render/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large source data; see data/raw/README.md
+data/raw/titanic_large_dataset(1).csv
