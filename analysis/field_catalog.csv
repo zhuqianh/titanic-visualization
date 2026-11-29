@@ -1,0 +1,35 @@
+﻿field,role,visualization_use,caveat,missing_allowed
+PassengerId,identifier,去重与追踪,不可视作解释变量,No
+Name,identifier,个案检索,公开图表中建议隐藏完整姓名,No
+Survived,outcome,生还率分母/分子,目标变量,No
+Pclass,dimension,舱等对比、分层小多图,与票价为强相关因素,No
+Sex,dimension,性别与阶层交叉分析,需结合舱等观察,No
+Age,metric,年龄分布、年龄组生还率,存在缺失，需单独显示未知组,Yes
+Fare,metric,票价分布与散点图,偏态明显，建议对数刻度,No
+Embarked,dimension,港口与航程节点,港口差异较弱，避免单独因果解释,No
+FamilySize,metric,家庭规模与生还率折线,与 IsAlone 同源,No
+IsAlone,derived_dimension,独行/同行对比,可由 FamilySize 推导,No
+ShipDeck,dimension,船体甲板剖面,适合做空间可视化,No
+ShipSection,dimension,船体前后区域过滤,粒度较粗,No
+CabinType,dimension,舱型生还率对比,未知舱型需明确标识,Yes
+LifeboatAssigned,result_leakage,救生艇分配与生还标签,与结果高度关联，不作因果解释,No
+DistanceToLifeboat,metric,距离救生艇与生还关系,很可能含生成过程偏差,Yes
+EmergencyPriority,dimension,应急优先级分组,组间生还率差异较小,No
+MobilityStatus,dimension,行动能力分组,适合辅助说明而非主结论,No
+EmergencyAlarmHeard,event,警报响应条件,合成字段，解释力有限,No
+LifeJacketAvailable,event,救生衣条件,合成字段，解释力有限,No
+EvacuationCompleted,result_leakage,撤离完成与生还标签,与结果几乎等价,No
+RescueTime,result_leakage,救援时间分布,仅生还者存在，需避免默认 0,Yes
+SurvivalProbabilityScore,result_leakage,模型分数与结果对照,不可作为先验解释因素,No
+SocialClass,dimension,社会阶层分组,与舱等高度重合,No
+WealthCategory,dimension,财富类别,与票价、舱等高度重合,No
+Nationality,dimension,国际乘客分布,建议聚合到前 N 类,Yes
+CountryOfOrigin,dimension,地理来源,建议聚合到前 N 类,Yes
+TravelPurpose,dimension,旅行目的分布,适合小图或筛选器,Yes
+BookingChannel,dimension,订票渠道,解释力弱，可作为补充,No
+EmergencyResponseBehavior,dimension,应急行为分组,合成标签，谨慎解读,No
+StressResponse,dimension,压力反应分组,合成标签，谨慎解读,No
+DecisionTimeSeconds,metric,决策时长分布,缺少外部效度,No
+FamilyRelationship,dimension,家庭关系角色,类别较多，建议聚焦主要角色,No
+AgeBand,derived_dimension,年龄段图表与筛选,由 Age 派生,No
+FareBand,derived_dimension,票价分层图表,由 Fare 派生,No
