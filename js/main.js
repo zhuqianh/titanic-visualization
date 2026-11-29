@@ -77,7 +77,6 @@ let dictionaries = null;
 let voyageMap = null;
 let ship = null;
 let spreadIndex = 0;
-let spreadScrollTimer = null;
 
 function refreshIcons() {
   window.lucide?.createIcons({ attrs: { "stroke-width": 1.6 } });
@@ -297,17 +296,25 @@ function setSpread(index, behavior = "smooth") {
   const spreads = getSpreads();
   if (!spreads.length) return;
   const nextIndex = Math.max(0, Math.min(index, spreads.length - 1));
-  spreadIndex = nextIndex;
-  const target = spreads[nextIndex];
   const desktop = window.matchMedia("(min-width: 901px)").matches;
   if (desktop) {
-    dom.spreadTrack.scrollTo({
-      left: target.offsetLeft - 14,
-      behavior,
+    spreads.forEach((spread, itemIndex) => {
+      const active = itemIndex === nextIndex;
+      spread.classList.toggle("is-active", active);
+      spread.classList.toggle("is-before", itemIndex < nextIndex);
+      spread.classList.toggle("is-after", itemIndex > nextIndex);
+      spread.setAttribute("aria-hidden", String(!active));
+      spread.inert = !active;
     });
   } else {
-    target.scrollIntoView({ behavior, block: "start" });
+    spreads.forEach((spread) => {
+      spread.classList.remove("is-active", "is-before", "is-after");
+      spread.removeAttribute("aria-hidden");
+      spread.inert = false;
+    });
+    spreads[nextIndex].scrollIntoView({ behavior, block: "start" });
   }
+  spreadIndex = nextIndex;
   updateSpreadStatus(nextIndex);
 }
 
@@ -339,7 +346,7 @@ function updateSpreadStatus(index) {
 function bindHorizontalReader() {
   const spreads = getSpreads();
   if (!spreads.length) return;
-  updateSpreadStatus(0);
+  setSpread(0, "auto");
 
   dom.storyNavButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -353,22 +360,8 @@ function bindHorizontalReader() {
   dom.prevSpread?.addEventListener("click", () => setSpread(spreadIndex - 1));
   dom.nextSpread?.addEventListener("click", () => setSpread(spreadIndex + 1));
 
-  dom.spreadTrack.addEventListener("scroll", () => {
-    window.clearTimeout(spreadScrollTimer);
-    spreadScrollTimer = window.setTimeout(() => {
-      const nextIndex = spreads.reduce((closestIndex, spread, index) => {
-        const currentDistance = Math.abs(
-          spread.offsetLeft - 14 - dom.spreadTrack.scrollLeft,
-        );
-        const closestDistance = Math.abs(
-          spreads[closestIndex].offsetLeft - 14 - dom.spreadTrack.scrollLeft,
-        );
-        return currentDistance < closestDistance ? index : closestIndex;
-      }, 0);
-      updateSpreadStatus(nextIndex);
-    }, 90);
-  });
-
+  let wheelAmount = 0;
+  let wheelLockedUntil = 0;
   dom.spreadTrack.addEventListener(
     "wheel",
     (event) => {
@@ -381,11 +374,21 @@ function bindHorizontalReader() {
       const content = event.target
         .closest(".spread")
         ?.querySelector(".spread-content");
-      if (content && content.scrollHeight > content.clientHeight + 2) {
+      const table = event.target.closest(".ledger-table-wrap");
+      if (
+        (content && content.scrollHeight > content.clientHeight + 2) ||
+        (table && table.scrollHeight > table.clientHeight + 2)
+      ) {
         return;
       }
       event.preventDefault();
-      dom.spreadTrack.scrollLeft += event.deltaY;
+      wheelAmount += event.deltaY + event.deltaX;
+      const now = performance.now();
+      if (Math.abs(wheelAmount) < 28 || now < wheelLockedUntil) return;
+      const direction = Math.sign(wheelAmount);
+      wheelAmount = 0;
+      wheelLockedUntil = now + 720;
+      setSpread(spreadIndex + direction, "auto");
     },
     { passive: false },
   );
@@ -402,17 +405,15 @@ function bindHorizontalReader() {
     }
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      setSpread(spreadIndex + 1);
+      setSpread(spreadIndex + 1, "auto");
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      setSpread(spreadIndex - 1);
+      setSpread(spreadIndex - 1, "auto");
     }
   });
 
   window.addEventListener("resize", () => {
-    if (window.matchMedia("(min-width: 901px)").matches) {
-      setSpread(spreadIndex, "auto");
-    }
+    setSpread(spreadIndex, "auto");
   });
 }
 
