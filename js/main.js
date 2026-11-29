@@ -19,6 +19,7 @@ import {
   renderPortPanel,
   renderRiskList,
   renderScoreSummary,
+  renderSummaryTable,
 } from "./charts.js";
 import { TitanicShip } from "./ship-model.js";
 import { VoyageMap } from "./voyage-map.js";
@@ -41,6 +42,7 @@ const dom = {
   riskList: document.querySelector("#riskList"),
   mobilityBars: document.querySelector("#mobilityBars"),
   scoreSummary: document.querySelector("#scoreSummary"),
+  summaryTable: document.querySelector("#summaryTable"),
   classInsight: document.querySelector("#classInsight"),
   fareInsight: document.querySelector("#fareInsight"),
   cabinInsight: document.querySelector("#cabinInsight"),
@@ -53,6 +55,14 @@ const dom = {
   shipViewControls: document.querySelector("#shipViewControls"),
   nightToggle: document.querySelector("#nightToggle"),
   tooltip: document.querySelector("#chartTooltip"),
+  spreadTrack: document.querySelector("#spreadTrack"),
+  prevSpread: document.querySelector("#prevSpread"),
+  nextSpread: document.querySelector("#nextSpread"),
+  spreadCurrent: document.querySelector("#spreadCurrent"),
+  spreadTotal: document.querySelector("#spreadTotal"),
+  footerSpreadLabel: document.querySelector("#footerSpreadLabel"),
+  spreadProgressBar: document.querySelector("#spreadProgressBar"),
+  storyNavButtons: [...document.querySelectorAll("[data-spread-target]")],
 };
 
 const filters = {
@@ -66,6 +76,8 @@ let allRows = [];
 let dictionaries = null;
 let voyageMap = null;
 let ship = null;
+let spreadIndex = 0;
+let spreadScrollTimer = null;
 
 function refreshIcons() {
   window.lucide?.createIcons({ attrs: { "stroke-width": 1.6 } });
@@ -244,6 +256,7 @@ function update() {
   renderRiskList(dom.riskList, rows);
   renderMobilityBars(dom.mobilityBars, rows, dictionaries);
   renderScoreSummary(dom.scoreSummary, rows);
+  renderSummaryTable(dom.summaryTable, rows, dictionaries);
   renderPortPanel(dom.portPanel, allRows, dictionaries, filters.embarked);
   voyageMap?.update(allRows, dictionaries, filters.embarked);
 
@@ -274,6 +287,133 @@ function update() {
   updateCabinInsight(rows);
   updateLifeboatInsight(rows);
   refreshIcons();
+}
+
+function getSpreads() {
+  return [...dom.spreadTrack.querySelectorAll(".spread")];
+}
+
+function setSpread(index, behavior = "smooth") {
+  const spreads = getSpreads();
+  if (!spreads.length) return;
+  const nextIndex = Math.max(0, Math.min(index, spreads.length - 1));
+  spreadIndex = nextIndex;
+  const target = spreads[nextIndex];
+  const desktop = window.matchMedia("(min-width: 901px)").matches;
+  if (desktop) {
+    dom.spreadTrack.scrollTo({
+      left: target.offsetLeft - 14,
+      behavior,
+    });
+  } else {
+    target.scrollIntoView({ behavior, block: "start" });
+  }
+  updateSpreadStatus(nextIndex);
+}
+
+function updateSpreadStatus(index) {
+  const spreads = getSpreads();
+  if (!spreads.length) return;
+  const safeIndex = Math.max(0, Math.min(index, spreads.length - 1));
+  spreadIndex = safeIndex;
+  const label = spreads[safeIndex].dataset.spreadLabel || "";
+  const current = String(safeIndex + 1).padStart(2, "0");
+  if (dom.spreadCurrent) dom.spreadCurrent.textContent = current;
+  if (dom.spreadTotal) {
+    dom.spreadTotal.textContent = String(spreads.length).padStart(2, "0");
+  }
+  if (dom.footerSpreadLabel) {
+    dom.footerSpreadLabel.textContent = `${current} / ${label}`;
+  }
+  if (dom.spreadProgressBar) {
+    dom.spreadProgressBar.style.width = `${((safeIndex + 1) / spreads.length) * 100}%`;
+  }
+  dom.storyNavButtons.forEach((button) => {
+    const active = button.dataset.spreadTarget === spreads[safeIndex].id;
+    button.classList.toggle("is-current", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+}
+
+function bindHorizontalReader() {
+  const spreads = getSpreads();
+  if (!spreads.length) return;
+  updateSpreadStatus(0);
+
+  dom.storyNavButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const index = spreads.findIndex(
+        (spread) => spread.id === button.dataset.spreadTarget,
+      );
+      if (index >= 0) setSpread(index);
+    });
+  });
+
+  dom.prevSpread?.addEventListener("click", () => setSpread(spreadIndex - 1));
+  dom.nextSpread?.addEventListener("click", () => setSpread(spreadIndex + 1));
+
+  dom.spreadTrack.addEventListener("scroll", () => {
+    window.clearTimeout(spreadScrollTimer);
+    spreadScrollTimer = window.setTimeout(() => {
+      const nextIndex = spreads.reduce((closestIndex, spread, index) => {
+        const currentDistance = Math.abs(
+          spread.offsetLeft - 14 - dom.spreadTrack.scrollLeft,
+        );
+        const closestDistance = Math.abs(
+          spreads[closestIndex].offsetLeft - 14 - dom.spreadTrack.scrollLeft,
+        );
+        return currentDistance < closestDistance ? index : closestIndex;
+      }, 0);
+      updateSpreadStatus(nextIndex);
+    }, 90);
+  });
+
+  dom.spreadTrack.addEventListener(
+    "wheel",
+    (event) => {
+      if (
+        !window.matchMedia("(min-width: 901px)").matches ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+      ) {
+        return;
+      }
+      const content = event.target
+        .closest(".spread")
+        ?.querySelector(".spread-content");
+      if (content && content.scrollHeight > content.clientHeight + 2) {
+        return;
+      }
+      event.preventDefault();
+      dom.spreadTrack.scrollLeft += event.deltaY;
+    },
+    { passive: false },
+  );
+
+  window.addEventListener("keydown", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      ["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)
+    ) {
+      return;
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      setSpread(spreadIndex + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      setSpread(spreadIndex - 1);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.matchMedia("(min-width: 901px)").matches) {
+      setSpread(spreadIndex, "auto");
+    }
+  });
 }
 
 function bindFilters() {
@@ -401,6 +541,7 @@ async function boot() {
     bindFilters();
     bindTooltips();
     bindShipControls();
+    bindHorizontalReader();
     initShip();
     initNavigation();
     update();

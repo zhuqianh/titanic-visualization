@@ -8,19 +8,19 @@ function dictionaryIndex(values, label) {
 }
 
 const COLORS = {
-  ink: "#162a31",
-  inkSoft: "#4a5d62",
-  faint: "#758489",
-  grid: "#ddd9cf",
-  line: "#b7b5ac",
-  paper: "#fbfaf6",
-  female: "#d4775c",
-  male: "#3f7f83",
-  survived: "#bf5139",
-  died: "#7f969c",
-  teal: "#2d7774",
-  ochre: "#ae8849",
-  total: "#d8d5cb",
+  ink: "#1d1d1b",
+  inkSoft: "#69645f",
+  faint: "#7a746d",
+  grid: "rgba(29,29,27,0.16)",
+  line: "rgba(29,29,27,0.45)",
+  paper: "#e2dedb",
+  female: "#c03f13",
+  male: "#69645f",
+  survived: "#c03f13",
+  died: "#807a73",
+  teal: "#1d1d1b",
+  ochre: "#8e877e",
+  total: "#cdc6be",
 };
 
 export function svgElement(name, attributes = {}) {
@@ -797,5 +797,131 @@ export function renderScoreSummary(container, rows) {
       <span>未生还者均分</span>
       <strong>${Number.isFinite(mean(diedScores)) ? mean(diedScores).toFixed(3) : "—"}</strong>
     </div>
+  `;
+}
+
+export function renderSummaryTable(container, rows, dictionaries) {
+  const labelMaps = {
+    Sex: { Female: "女性", Male: "男性" },
+    Pclass: { 1: "头等舱", 2: "二等舱", 3: "三等舱" },
+    AgeBand: {
+      Child: "儿童",
+      Teen: "少年",
+      Adult: "成人",
+      Senior: "长者",
+      Unknown: "年龄未知",
+    },
+    CabinType: {
+      Suite: "套房",
+      Balcony: "阳台舱",
+      Oceanview: "海景舱",
+      Interior: "内舱",
+      Shared: "合住舱",
+      Unknown: "舱型未知",
+    },
+    Embarked: {
+      Southampton: "南安普顿",
+      Cherbourg: "瑟堡",
+      Queenstown: "皇后镇",
+    },
+  };
+  const groupLabels = {
+    Sex: "性别",
+    Pclass: "舱等",
+    AgeBand: "年龄段",
+    CabinType: "舱型",
+    Embarked: "登船港",
+  };
+  const specifications = [
+    { key: "Sex", field: FIELD.sex, dictionary: dictionaries.sex },
+    {
+      key: "Pclass",
+      field: FIELD.pclass,
+      values: [
+        { value: 1, label: "1" },
+        { value: 2, label: "2" },
+        { value: 3, label: "3" },
+      ],
+    },
+    {
+      key: "AgeBand",
+      field: FIELD.ageBand,
+      dictionary: dictionaries.ageBand,
+    },
+    {
+      key: "CabinType",
+      field: FIELD.cabinType,
+      dictionary: dictionaries.cabinType,
+    },
+    {
+      key: "Embarked",
+      field: FIELD.embarked,
+      dictionary: dictionaries.embarked,
+    },
+  ];
+  const overallRate = survivalRate(rows);
+  const bodyRows = [];
+
+  for (const specification of specifications) {
+    const values =
+      specification.values ||
+      specification.dictionary.map((label, value) => ({ value, label }));
+    const groupRows = values
+      .map(({ value, label }) => {
+        const segment = rows.filter(
+          (row) => row[specification.field] === value,
+        );
+        return {
+          label,
+          count: segment.length,
+          survived: segment.reduce((sum, row) => sum + row[FIELD.survived], 0),
+          rate: survivalRate(segment),
+        };
+      })
+      .filter((item) => item.count);
+
+    if (!groupRows.length) continue;
+    bodyRows.push(`
+      <tr class="table-group-row">
+        <td colspan="5">${groupLabels[specification.key]}</td>
+      </tr>
+    `);
+    groupRows
+      .sort((a, b) => b.rate - a.rate)
+      .forEach((item) => {
+        const displayLabel =
+          labelMaps[specification.key]?.[item.label] ||
+          labelMaps[specification.key]?.[String(item.label)] ||
+          item.label;
+        bodyRows.push(`
+          <tr>
+            <td>${displayLabel}</td>
+            <td>${formatNumber(item.count)}</td>
+            <td>${formatNumber(item.survived)}</td>
+            <td>${formatPercent(item.rate)}</td>
+            <td>${item.rate - overallRate >= 0 ? "+" : ""}${(item.rate - overallRate).toFixed(1)}</td>
+          </tr>
+        `);
+      });
+  }
+
+  if (!bodyRows.length) {
+    container.innerHTML = '<p class="chart-annotation">当前筛选下暂无样本</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="ledger-table">
+      <thead>
+        <tr>
+          <th scope="col">分组</th>
+          <th scope="col">样本</th>
+          <th scope="col">生还</th>
+          <th scope="col">生还率</th>
+          <th scope="col">较总体</th>
+        </tr>
+      </thead>
+      <tbody>${bodyRows.join("")}</tbody>
+    </table>
   `;
 }

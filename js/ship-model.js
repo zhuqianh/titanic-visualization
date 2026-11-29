@@ -1,14 +1,14 @@
 import * as THREE from "../assets/vendor/three.module.min.js";
 
 const COLORS = {
-  hullUpper: 0xece4d2,
-  hullLower: 0x6e2d26,
-  deck: 0xb68b55,
-  white: 0xf4eee2,
-  funnel: 0xc56a3d,
+  hullUpper: 0xe2dedb,
+  hullLower: 0x2a2825,
+  deck: 0x8e877e,
+  white: 0xcdc6be,
+  funnel: 0xc03f13,
   funnelTip: 0x171818,
-  window: 0xffd28a,
-  water: 0x163f50,
+  window: 0xe2dedb,
+  water: 0x1d1d1b,
 };
 
 function createHullGeometry() {
@@ -105,7 +105,7 @@ export class TitanicShip {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.renderer.setClearColor(0x0c2633, 0);
+    this.renderer.setClearColor(0x1d1d1b, 0);
     container.appendChild(this.renderer.domElement);
 
     this.clock = new THREE.Clock();

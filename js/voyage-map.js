@@ -171,7 +171,7 @@ export class VoyageMap {
     const line = node("path", {
       d: route,
       fill: "none",
-      stroke: "#e6a18d",
+      stroke: "#e9957e",
       "stroke-width": "1.6",
       "stroke-dasharray": "7 6",
       "stroke-linecap": "round",
@@ -183,7 +183,7 @@ export class VoyageMap {
       filter: "url(#route-glow)",
     });
     ship.innerHTML = `
-      <circle r="6" fill="#c85d43"/>
+      <circle r="6" fill="#c03f13"/>
       <path d="M -8 0 L 7 -4 L 4 0 L 7 4 Z" fill="#fff7e8"/>
       <animateMotion dur="13s" repeatCount="indefinite" rotate="auto"
         path="${route}"/>
@@ -248,8 +248,8 @@ export class VoyageMap {
 
       const circle = node("circle", {
         r: radius,
-        fill: active ? "#c85d43" : "#dc8b72",
-        stroke: "#102c3a",
+        fill: active ? "#c03f13" : "#e9957e",
+        stroke: "#1d1d1b",
         "stroke-width": 3,
       });
       group.appendChild(circle);
@@ -257,7 +257,7 @@ export class VoyageMap {
       const count = node("text", {
         y: 3,
         "text-anchor": "middle",
-        fill: "#fff9ee",
+      fill: "#e2dedb",
         "font-family": "Cascadia Mono, monospace",
         "font-size": radius > 16 ? 8 : 7,
         "font-weight": 600,
@@ -271,7 +271,7 @@ export class VoyageMap {
         x: meta.labelX,
         y: meta.labelY,
         "text-anchor": meta.align,
-        fill: active ? "#fff8ec" : "rgba(255,255,255,0.75)",
+        fill: active ? "#e2dedb" : "rgba(226,222,219,0.75)",
         "font-family": "Iowan Old Style, Baskerville, serif",
         "font-size": 13,
       });
@@ -282,7 +282,7 @@ export class VoyageMap {
         x: meta.labelX,
         y: meta.labelY + 12,
         "text-anchor": meta.align,
-        fill: "rgba(255,255,255,0.34)",
+        fill: "rgba(226,222,219,0.34)",
         "font-family": "Cascadia Mono, monospace",
         "font-size": 7,
         "letter-spacing": "1",
@@ -295,14 +295,14 @@ export class VoyageMap {
   makeEndPoint(x, y, label, cn, align, offsetX, offsetY) {
     const group = node("g", { transform: `translate(${x} ${y})` });
     group.innerHTML = `
-      <circle r="5" fill="#f2f0e8"/>
+      <circle r="5" fill="#e2dedb"/>
       <circle r="10" fill="none" stroke="rgba(255,255,255,0.22)"/>
     `;
     const text = node("text", {
       x: offsetX,
       y: offsetY,
       "text-anchor": align,
-      fill: "rgba(255,255,255,0.8)",
+      fill: "rgba(226,222,219,0.8)",
       "font-family": "Iowan Old Style, Baskerville, serif",
       "font-size": 13,
     });
@@ -312,7 +312,7 @@ export class VoyageMap {
       x: offsetX,
       y: offsetY + 12,
       "text-anchor": align,
-      fill: "rgba(255,255,255,0.32)",
+      fill: "rgba(226,222,219,0.32)",
       "font-family": "Cascadia Mono, monospace",
       "font-size": 7,
       "letter-spacing": "1",
@@ -327,7 +327,7 @@ export class VoyageMap {
     group.innerHTML = `
       <circle r="28" fill="none" stroke="rgba(255,255,255,0.12)"/>
       <circle r="19" fill="none" stroke="rgba(255,255,255,0.08)"/>
-      <path d="M 0 -25 L 5 0 L 0 4 L -5 0 Z" fill="#e6a18d"/>
+      <path d="M 0 -25 L 5 0 L 0 4 L -5 0 Z" fill="#e9957e"/>
       <path d="M 0 25 L 5 0 L 0 -4 L -5 0 Z" fill="rgba(255,255,255,0.2)"/>
       <text x="0" y="-34" text-anchor="middle" fill="rgba(255,255,255,0.42)"
         font-family="Cascadia Mono, monospace" font-size="8">N</text>
