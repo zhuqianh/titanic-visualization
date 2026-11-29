@@ -60,20 +60,23 @@
         <button type="button" class="is-current" data-spread-target="overview">
           <span>01</span> 头版
         </button>
+        <button type="button" data-spread-target="survival-structure">
+          <span>02</span> 生还结构
+        </button>
         <button type="button" data-spread-target="demographics">
-          <span>02</span> 人群
+          <span>03</span> 人群
         </button>
         <button type="button" data-spread-target="voyage">
-          <span>03</span> 航程
+          <span>04</span> 航程
         </button>
         <button type="button" data-spread-target="vessel">
-          <span>04</span> 船体
+          <span>05</span> 船体
         </button>
         <button type="button" data-spread-target="evacuation">
-          <span>05</span> 撤离
+          <span>06</span> 撤离
         </button>
         <button type="button" data-spread-target="data-notes">
-          <span>06</span> 档案
+          <span>07</span> 档案
         </button>
       </nav>
 
@@ -83,98 +86,89 @@
           id="overview"
           data-spread-label="头版"
         >
+          <div class="poster-content">
+            <h1 class="poster-title">
+              <span class="poster-title-primary">THE TITANIC</span>
+              <span class="poster-title-secondary">WHO WILL SURVIVE?</span>
+            </h1>
+          </div>
+        </section>
+
+        <section
+          class="spread spread-survival"
+          id="survival-structure"
+          data-spread-label="生还结构"
+        >
           <div class="spread-content">
-            <header class="front-heading">
-              <p class="folio-line">TITANIC SURVIVAL INQUIRY · SPECIAL EDITION</p>
-              <h1>冰海之夜<br /><em>谁被留下</em></h1>
-              <div class="front-deck">
-                <p>
-                  20,000 名合成乘客的档案显示，舱等与性别共同决定了生还机会。
-                  这不是一场平均降临的灾难。
-                </p>
-                <p class="byline">DATA DESK · 27.425% SURVIVED · 141 ATTRIBUTES</p>
+            <header class="chapter-heading">
+              <span class="chapter-number">02</span>
+              <div>
+                <p class="folio-line">CLASS AND SEX</p>
+                <h2>谁被留下</h2>
               </div>
+              <p>
+                舱等与性别构成生还率最清晰的双重分界。
+                所有筛选与指标从这一页开始。
+              </p>
             </header>
 
-            <div class="front-layout">
-              <aside class="filter-shell" aria-label="样本筛选器">
-                <div class="filter-heading">
-                  <span class="kicker">QUERY THE LEDGER</span>
-                  <h2>筛选样本</h2>
-                  <p id="filterCount" aria-live="polite">当前样本 20,000 / 20,000</p>
-                </div>
-                <div class="filter-group">
-                  <span class="filter-label">性别</span>
-                  <div class="segmented" data-filter="sex">
-                    <button type="button" class="is-active" data-value="all">全部</button>
-                    <button type="button" data-value="female">女性</button>
-                    <button type="button" data-value="male">男性</button>
-                  </div>
-                </div>
-                <div class="filter-group">
-                  <span class="filter-label">舱等</span>
-                  <div class="segmented" data-filter="pclass">
-                    <button type="button" class="is-active" data-value="all">全部</button>
-                    <button type="button" data-value="1">头等</button>
-                    <button type="button" data-value="2">二等</button>
-                    <button type="button" data-value="3">三等</button>
-                  </div>
-                </div>
-                <div class="filter-group">
-                  <span class="filter-label">年龄</span>
-                  <div class="segmented" data-filter="ageBand">
-                    <button type="button" class="is-active" data-value="all">全部</button>
-                    <button type="button" data-value="Child">儿童</button>
-                    <button type="button" data-value="Teen">少年</button>
-                    <button type="button" data-value="Adult">成人</button>
-                    <button type="button" data-value="Senior">长者</button>
-                  </div>
-                </div>
-                <label class="select-field">
-                  <span class="filter-label">登船港</span>
-                  <select id="embarkedFilter">
-                    <option value="all">全部港口</option>
-                    <option value="0">Southampton</option>
-                    <option value="1">Cherbourg</option>
-                    <option value="2">Queenstown</option>
-                  </select>
-                  <i data-lucide="chevron-down" aria-hidden="true"></i>
-                </label>
-                <button type="button" class="text-button" id="resetFilters">
-                  <i data-lucide="rotate-ccw" aria-hidden="true"></i>
-                  重置筛选
-                </button>
-              </aside>
-
-              <div class="front-numbers">
-                <div class="kpi-grid editorial-kpis" id="kpiGrid" aria-live="polite"></div>
-                <div class="lead-note">
-                  <span class="drop-cap">舱</span>
-                  <p>
-                    头等舱女性生还率为 94.25%，三等舱男性仅为 1.29%。
-                    两项身份条件叠加，形成了数据中最陡峭的分界。
-                  </p>
+            <aside class="filter-shell chapter-filter-shell" aria-label="样本筛选器">
+              <div class="filter-heading">
+                <span class="kicker">QUERY THE LEDGER</span>
+                <h2>筛选样本</h2>
+                <p id="filterCount" aria-live="polite">当前样本 20,000 / 20,000</p>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">性别</span>
+                <div class="segmented" data-filter="sex">
+                  <button type="button" class="is-active" data-value="all">全部</button>
+                  <button type="button" data-value="female">女性</button>
+                  <button type="button" data-value="male">男性</button>
                 </div>
               </div>
+              <div class="filter-group">
+                <span class="filter-label">舱等</span>
+                <div class="segmented" data-filter="pclass">
+                  <button type="button" class="is-active" data-value="all">全部</button>
+                  <button type="button" data-value="1">头等</button>
+                  <button type="button" data-value="2">二等</button>
+                  <button type="button" data-value="3">三等</button>
+                </div>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">年龄</span>
+                <div class="segmented" data-filter="ageBand">
+                  <button type="button" class="is-active" data-value="all">全部</button>
+                  <button type="button" data-value="Child">儿童</button>
+                  <button type="button" data-value="Teen">少年</button>
+                  <button type="button" data-value="Adult">成人</button>
+                  <button type="button" data-value="Senior">长者</button>
+                </div>
+              </div>
+              <label class="select-field">
+                <span class="filter-label">登船港</span>
+                <select id="embarkedFilter">
+                  <option value="all">全部港口</option>
+                  <option value="0">Southampton</option>
+                  <option value="1">Cherbourg</option>
+                  <option value="2">Queenstown</option>
+                </select>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </label>
+              <button type="button" class="text-button" id="resetFilters">
+                <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                重置筛选
+              </button>
+            </aside>
 
-              <figure class="front-photo">
-                <img
-                  src="./assets/images/titanic-1912-web.jpg"
-                  alt="1912 年离开南安普顿的泰坦尼克号历史照片"
-                />
-                <figcaption>
-                  <strong>RMS Titanic.</strong>
-                  Departing Southampton, 1912. Library of Congress.
-                </figcaption>
-              </figure>
-            </div>
+            <div class="kpi-grid editorial-kpis" id="kpiGrid" aria-live="polite"></div>
 
-            <div class="front-chart-row">
-              <article class="editorial-panel panel-chart-wide">
+            <div class="survival-grid">
+              <article class="editorial-panel">
                 <header class="panel-heading">
                   <div>
                     <p class="kicker">CLASS × SEX</p>
-                    <h2>生还率由身份叠加决定</h2>
+                    <h3>生还率由身份叠加决定</h3>
                   </div>
                   <div class="legend">
                     <span><i class="legend-dot female"></i>女性</span>
@@ -191,8 +185,8 @@
                 <p class="kicker">EDITOR'S NOTE</p>
                 <h2>不要误读港口</h2>
                 <p>
-                  三个登船港口的生还率只相差 2.19 个百分点。港口适合承担地理叙事，
-                  却不足以解释阶层差异。
+                  三个登船港口的生还率只相差 2.19 个百分点。
+                  港口适合承担地理叙事，却不足以解释阶层差异。
                 </p>
                 <dl class="margin-facts">
                   <div><dt>总体生还</dt><dd>5,485</dd></div>
@@ -211,7 +205,7 @@
         >
           <div class="spread-content">
             <header class="chapter-heading">
-              <span class="chapter-number">02</span>
+              <span class="chapter-number">03</span>
               <div>
                 <p class="folio-line">WHO WAS ABOARD</p>
                 <h2>被统计的人</h2>
@@ -287,7 +281,7 @@
         >
           <div class="spread-content">
             <header class="chapter-heading chapter-heading-dark">
-              <span class="chapter-number">03</span>
+              <span class="chapter-number">04</span>
               <div>
                 <p class="folio-line">SOUTHAMPTON TO NEW YORK</p>
                 <h2>从港口驶入夜色</h2>
@@ -323,7 +317,7 @@
         <section class="spread spread-vessel" id="vessel" data-spread-label="船体">
           <div class="spread-content">
             <header class="chapter-heading">
-              <span class="chapter-number">04</span>
+              <span class="chapter-number">05</span>
               <div>
                 <p class="folio-line">A FLOATING CITY</p>
                 <h2>船舱里的等级地图</h2>
@@ -385,7 +379,7 @@
         >
           <div class="spread-content">
             <header class="chapter-heading">
-              <span class="chapter-number">05</span>
+              <span class="chapter-number">06</span>
               <div>
                 <p class="folio-line">THE LAST TWO HOURS</p>
                 <h2>警报之后</h2>
@@ -437,7 +431,7 @@
         >
           <div class="spread-content">
             <header class="chapter-heading">
-              <span class="chapter-number">06</span>
+              <span class="chapter-number">07</span>
               <div>
                 <p class="folio-line">NOTES ON THE RECORD</p>
                 <h2>阅读这份档案</h2>
