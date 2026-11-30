@@ -2,7 +2,7 @@ export const DECK_ZONES = [
   {
     code: "A",
     label: "A 甲板",
-    color: "#c03f13",
+    color: "#b45243",
     y: 4.18,
     z: 0.4,
     length: 6.2,
@@ -11,7 +11,7 @@ export const DECK_ZONES = [
   {
     code: "B",
     label: "B 甲板",
-    color: "#d35b32",
+    color: "#b07a36",
     y: 3.68,
     z: 0.0,
     length: 7.8,
@@ -20,7 +20,7 @@ export const DECK_ZONES = [
   {
     code: "C",
     label: "C 甲板",
-    color: "#dd7f62",
+    color: "#c9a34e",
     y: 3.12,
     z: -0.7,
     length: 10.2,
@@ -29,7 +29,7 @@ export const DECK_ZONES = [
   {
     code: "D",
     label: "D 甲板",
-    color: "#b8a58d",
+    color: "#4e7d73",
     y: 2.48,
     z: -0.9,
     length: 13.8,
@@ -38,7 +38,7 @@ export const DECK_ZONES = [
   {
     code: "E",
     label: "E 甲板",
-    color: "#91877d",
+    color: "#3d6d85",
     y: 1.66,
     z: -0.8,
     length: 18.2,
@@ -47,7 +47,7 @@ export const DECK_ZONES = [
   {
     code: "F",
     label: "F 甲板",
-    color: "#6e6861",
+    color: "#765f82",
     y: 0.8,
     z: -0.9,
     length: 18.8,
@@ -56,7 +56,7 @@ export const DECK_ZONES = [
   {
     code: "G",
     label: "G 甲板",
-    color: "#403d39",
+    color: "#986271",
     y: 0.02,
     z: -1.0,
     length: 16.1,

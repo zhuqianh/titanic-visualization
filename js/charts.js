@@ -15,12 +15,12 @@ const COLORS = {
   grid: "rgba(29,29,27,0.16)",
   line: "rgba(29,29,27,0.45)",
   paper: "#e2dedb",
-  female: "#c03f13",
-  male: "#69645f",
-  survived: "#c03f13",
-  died: "#807a73",
-  teal: "#1d1d1b",
-  ochre: "#8e877e",
+  female: "#b45243",
+  male: "#3d6d85",
+  survived: "#b7462f",
+  died: "#667680",
+  teal: "#4e7d73",
+  ochre: "#b07a36",
   total: "#cdc6be",
 };
 

@@ -112,30 +112,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body::before {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  opacity: 0.18;
-  background-image:
-    repeating-linear-gradient(
-      7deg,
-      transparent 0,
-      transparent 4px,
-      rgba(29, 29, 27, 0.12) 5px,
-      transparent 6px
-    ),
-    repeating-linear-gradient(
-      93deg,
-      transparent 0,
-      transparent 13px,
-      rgba(255, 255, 255, 0.23) 14px
-    );
-  mix-blend-mode: multiply;
-  content: "";
-  pointer-events: none;
-}
-
 button,
 select,
 input {

@@ -1,0 +1,429 @@
+:root {
+  --parchment: #e2dedb;
+  --parchment-deep: #d4cec7;
+  --bone: #cdc6be;
+  --ink: #1d1d1b;
+  --charcoal: #69645f;
+  --ember: #c03f13;
+  --rule: rgba(29, 29, 27, 0.34);
+  --fine-rule: rgba(29, 29, 27, 0.15);
+
+  --data-rose: #b45243;
+  --data-red: #b7462f;
+  --data-blue: #3d6d85;
+  --data-teal: #4e7d73;
+  --data-ochre: #b07a36;
+  --data-olive: #75794f;
+  --data-plum: #765f82;
+  --data-mauve: #986271;
+  --data-slate: #5c6872;
+
+  --display: "Bodoni Moda", Didot, "Times New Roman", "Songti SC", "STSong",
+    serif;
+  --body: "Source Serif 4", "Songti SC", "STSong", Georgia, serif;
+  --gutter: clamp(28px, 3vw, 43px);
+  --page-max-width: 1440px;
+  --section-gap: 43px;
+  --card-padding: 24px;
+  --element-gap: 14px;
+}
+
+body {
+  background-color: var(--parchment);
+  background-image: url("../assets/images/paper-texture.jpg");
+  background-size: 512px 512px;
+  background-repeat: repeat;
+  font-family: var(--body);
+  font-weight: 300;
+}
+
+body::before {
+  content: none;
+}
+
+.reader-shell {
+  background: transparent;
+}
+
+.masthead,
+.story-nav,
+.reader-footer {
+  background-color: transparent;
+  background-image: url("../assets/images/paper-texture.jpg");
+  background-size: 512px 512px;
+}
+
+.masthead {
+  border-top-width: 6px;
+}
+
+.wordmark-en,
+.front-heading h1,
+.chapter-heading h2,
+.panel-heading h2,
+.panel-heading h3,
+.editorial-aside h2,
+.methodology h3,
+.ledger-table-panel h3,
+.ship-controls h3,
+.panel-emphasis h3,
+.deck-copy h3,
+.port-card h4 {
+  font-family: var(--display);
+  font-weight: 400;
+}
+
+.wordmark-cn,
+.nav-links,
+.story-nav button,
+.filter-heading p {
+  font-family: var(--body);
+  font-weight: 300;
+}
+
+.story-nav {
+  border-bottom: 1px solid var(--ink);
+}
+
+.story-nav button {
+  color: var(--charcoal);
+}
+
+.story-nav button.is-current,
+.story-nav button:hover,
+.story-nav button:focus-visible {
+  color: var(--parchment);
+  background: var(--ink);
+}
+
+.spread-track {
+  background: var(--parchment-deep);
+}
+
+.spread {
+  background-color: var(--parchment);
+  background-image: url("../assets/images/paper-texture.jpg");
+  background-size: 512px 512px;
+}
+
+.spread-content {
+  width: min(100%, var(--page-max-width));
+  margin: 0 auto;
+  padding: var(--spacing-29) var(--spacing-43) var(--spacing-36);
+}
+
+.poster-content {
+  width: min(100%, var(--page-max-width));
+  margin: 0 auto;
+  padding: var(--spacing-43) 0;
+}
+
+.chapter-heading {
+  border-bottom-width: 3px;
+}
+
+.chapter-heading h2 {
+  font-size: clamp(43px, 5vw, var(--text-heading));
+  line-height: var(--leading-heading);
+}
+
+.chapter-number {
+  color: var(--ember);
+}
+
+.editorial-panel,
+.methodology,
+.ledger-table-panel {
+  background: transparent;
+  border-right: 0;
+  border-left: 0;
+  box-shadow: none;
+}
+
+.editorial-panel {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--fine-rule);
+}
+
+.editorial-panel + .editorial-panel {
+  border-left: 1px solid var(--fine-rule);
+}
+
+.panel-heading {
+  padding-bottom: var(--spacing-7);
+  border-bottom: 1px solid var(--fine-rule);
+}
+
+.kpi-grid {
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.kpi-card {
+  background: transparent;
+}
+
+.kpi-card::before {
+  left: var(--card-padding);
+  width: 32px;
+  height: 3px;
+}
+
+.kpi-card:nth-child(1)::before,
+.kpi-card:nth-child(1) .kpi-value {
+  color: var(--data-blue);
+  background-color: var(--data-blue);
+}
+
+.kpi-card:nth-child(2)::before,
+.kpi-card:nth-child(2) .kpi-value {
+  color: var(--data-red);
+  background-color: var(--data-red);
+}
+
+.kpi-card:nth-child(3)::before,
+.kpi-card:nth-child(3) .kpi-value {
+  color: var(--data-teal);
+  background-color: var(--data-teal);
+}
+
+.kpi-card:nth-child(4)::before,
+.kpi-card:nth-child(4) .kpi-value {
+  color: var(--data-ochre);
+  background-color: var(--data-ochre);
+}
+
+.kpi-card:nth-child(1) .kpi-value,
+.kpi-card:nth-child(2) .kpi-value,
+.kpi-card:nth-child(3) .kpi-value,
+.kpi-card:nth-child(4) .kpi-value {
+  background: transparent;
+}
+
+.filter-shell {
+  background: transparent;
+}
+
+.chapter-filter-shell {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.segmented button {
+  background: rgba(226, 222, 219, 0.42);
+}
+
+.segmented button.is-active {
+  color: var(--parchment);
+  background: var(--ink);
+}
+
+.legend-dot.female {
+  background: var(--data-rose);
+}
+
+.legend-dot.male {
+  background: var(--data-blue);
+}
+
+.legend-dot.survived {
+  background: var(--data-red);
+}
+
+.legend-dot.died {
+  background: var(--data-slate);
+}
+
+.legend-block.survived {
+  background: var(--data-red);
+}
+
+.chart-line {
+  stroke: var(--data-teal);
+}
+
+.chart-point {
+  stroke: var(--parchment);
+}
+
+.insight-line strong {
+  color: var(--data-red);
+}
+
+.port-panel {
+  background: transparent;
+}
+
+.port-card {
+  border: 0;
+  border-top: 1px solid rgba(226, 222, 219, 0.36);
+  background: transparent;
+}
+
+.port-card:last-child {
+  border-bottom: 1px solid rgba(226, 222, 219, 0.36);
+}
+
+.port-card:hover,
+.port-card:focus-visible,
+.port-card.is-active {
+  border-top-color: var(--parchment);
+  background: rgba(226, 222, 219, 0.06);
+}
+
+.port-card strong {
+  color: #e9957e;
+}
+
+.ship-stage {
+  background: var(--ink);
+}
+
+.ship-canvas-wrap {
+  background-image: none;
+}
+
+.ship-controls {
+  border-left-color: rgba(226, 222, 219, 0.22);
+  background-color: #262522;
+  background-image: url("../assets/images/paper-texture.jpg");
+  background-blend-mode: multiply;
+  color: var(--parchment);
+}
+
+.ship-controls .kicker {
+  color: var(--data-ochre);
+}
+
+.ship-controls h3,
+.ship-controls > p:not(.kicker) {
+  color: var(--parchment);
+}
+
+.deck-zone-chip {
+  color: rgba(226, 222, 219, 0.65);
+  border-color: rgba(226, 222, 219, 0.25);
+}
+
+.deck-zone-chip strong {
+  color: var(--parchment);
+}
+
+.deck-zone-chip.is-active {
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.deck-zone-chip.is-active strong {
+  color: var(--ink);
+}
+
+.deck-readout {
+  border-color: rgba(226, 222, 219, 0.28);
+}
+
+.deck-readout span,
+.deck-readout small {
+  color: rgba(226, 222, 219, 0.62);
+}
+
+.deck-readout strong {
+  color: #e9957e;
+}
+
+.deck-analysis {
+  border-top: 1px solid var(--ink);
+}
+
+.deck-copy p:last-child {
+  color: var(--charcoal);
+}
+
+.evacuation-grid {
+  border-top: 2px solid var(--ink);
+}
+
+.evacuation-grid > article {
+  border-right: 1px solid var(--fine-rule);
+}
+
+.evacuation-feature {
+  background: var(--ink);
+  color: var(--parchment);
+}
+
+.evacuation-feature .feature-number {
+  color: #e9957e;
+}
+
+.panel-emphasis {
+  background: #343330;
+}
+
+.risk-track i {
+  background: var(--data-teal);
+}
+
+.mobility-track i {
+  background: var(--data-blue);
+}
+
+.ledger-table-panel {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.ledger-table thead {
+  background: var(--bone);
+}
+
+.ledger-table th {
+  color: var(--ink);
+  background: transparent;
+}
+
+.ledger-table td:nth-child(4) {
+  color: var(--data-red);
+}
+
+.ledger-table .table-group-row td {
+  color: var(--data-blue);
+}
+
+.archive-stamp {
+  color: var(--ember);
+}
+
+.site-footer,
+.reader-footer {
+  background-color: var(--bone);
+  background-image: url("../assets/images/paper-texture.jpg");
+}
+
+.chart-tooltip {
+  background: var(--ink);
+}
+
+@media (max-width: 1180px) {
+  .spread-content {
+    padding-right: var(--spacing-29);
+    padding-left: var(--spacing-29);
+  }
+}
+
+@media (max-width: 900px) {
+  .spread-content,
+  .poster-content {
+    width: 100%;
+    max-width: none;
+  }
+
+  .masthead,
+  .story-nav {
+    background-image: none;
+  }
+
+  .chapter-heading h2 {
+    font-size: clamp(43px, 11vw, 65px);
+  }
+}
