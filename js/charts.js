@@ -9,19 +9,19 @@ function dictionaryIndex(values, label) {
 }
 
 const COLORS = {
-  ink: "#1d1d1b",
-  inkSoft: "#69645f",
-  faint: "#7a746d",
-  grid: "rgba(29,29,27,0.16)",
-  line: "rgba(29,29,27,0.45)",
-  paper: "#e2dedb",
-  female: "#b45243",
-  male: "#3d6d85",
-  survived: "#b7462f",
-  died: "#667680",
-  teal: "#4e7d73",
-  ochre: "#b07a36",
-  total: "#cdc6be",
+  ink: "#222222",
+  inkSoft: "#7a7876",
+  faint: "#8f8b88",
+  grid: "rgba(34,34,34,0.1)",
+  line: "rgba(34,34,34,0.45)",
+  paper: "#ffffff",
+  female: "#f3a3d2",
+  male: "#78aee0",
+  survived: "#c094e4",
+  died: "#ffb760",
+  teal: "#8768aa",
+  ochre: "#ffb760",
+  total: "#d8d5d0",
 };
 
 export function svgElement(name, attributes = {}) {

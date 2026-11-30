@@ -64,7 +64,7 @@ export class VoyageMap {
     const defs = node("defs");
     defs.innerHTML = `
       <pattern id="voyage-grid" width="56" height="56" patternUnits="userSpaceOnUse">
-        <path d="M 56 0 L 0 0 0 56" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <path d="M 56 0 L 0 0 0 56" fill="none" stroke="rgba(34,34,34,0.06)" stroke-width="1"/>
       </pattern>
       <filter id="route-glow" x="-20%" y="-20%" width="140%" height="140%">
         <feGaussianBlur stdDeviation="2.5" result="blur"/>
@@ -97,8 +97,8 @@ export class VoyageMap {
 
   drawCoastlines(svg) {
     const northAmerica = node("g", {
-      fill: "rgba(255,255,255,0.055)",
-      stroke: "rgba(255,255,255,0.16)",
+      fill: "rgba(120,174,224,0.11)",
+      stroke: "rgba(34,34,34,0.14)",
       "stroke-width": 1,
     });
     northAmerica.innerHTML = `
@@ -111,8 +111,8 @@ export class VoyageMap {
     svg.appendChild(northAmerica);
 
     const europe = node("g", {
-      fill: "rgba(255,255,255,0.07)",
-      stroke: "rgba(255,255,255,0.17)",
+      fill: "rgba(218,247,238,0.58)",
+      stroke: "rgba(34,34,34,0.14)",
       "stroke-width": 1,
     });
     europe.innerHTML = `
@@ -130,8 +130,8 @@ export class VoyageMap {
 
     const southAmerica = node("path", {
       d: "M244 399 C266 374 302 370 325 385 C348 401 342 425 317 436 L277 436 C253 429 234 417 244 399 Z",
-      fill: "rgba(255,255,255,0.03)",
-      stroke: "rgba(255,255,255,0.1)",
+      fill: "rgba(116,205,178,0.12)",
+      stroke: "rgba(34,34,34,0.1)",
       "stroke-width": 1,
     });
     svg.appendChild(southAmerica);
@@ -145,7 +145,7 @@ export class VoyageMap {
       const text = node("text", {
         x: label.x,
         y: label.y,
-        fill: "rgba(255,255,255,0.22)",
+        fill: "rgba(34,34,34,0.32)",
         "font-family": "Cascadia Mono, monospace",
         "font-size": 8,
         "letter-spacing": "2",
@@ -163,7 +163,7 @@ export class VoyageMap {
       node("path", {
         d: route,
         fill: "none",
-        stroke: "rgba(255,255,255,0.17)",
+        stroke: "rgba(34,34,34,0.12)",
         "stroke-width": 1,
       }),
     );
@@ -171,7 +171,7 @@ export class VoyageMap {
     const line = node("path", {
       d: route,
       fill: "none",
-      stroke: "#e9957e",
+      stroke: "#c094e4",
       "stroke-width": "1.6",
       "stroke-dasharray": "7 6",
       "stroke-linecap": "round",
@@ -183,7 +183,7 @@ export class VoyageMap {
       filter: "url(#route-glow)",
     });
     ship.innerHTML = `
-      <circle r="6" fill="#c03f13"/>
+      <circle r="6" fill="#8768aa"/>
       <path d="M -8 0 L 7 -4 L 4 0 L 7 4 Z" fill="#fff7e8"/>
       <animateMotion dur="13s" repeatCount="indefinite" rotate="auto"
         path="${route}"/>
@@ -195,8 +195,8 @@ export class VoyageMap {
     });
     iceberg.innerHTML = `
       <path d="M -11 9 L -4 -13 L 2 -3 L 9 -17 L 15 8 Z"
-        fill="rgba(208,232,232,0.17)" stroke="rgba(208,232,232,0.55)" stroke-width="1"/>
-      <text x="0" y="26" text-anchor="middle" fill="rgba(255,255,255,0.38)"
+        fill="rgba(120,174,224,0.18)" stroke="rgba(70,139,187,0.62)" stroke-width="1"/>
+      <text x="0" y="26" text-anchor="middle" fill="rgba(34,34,34,0.42)"
         font-family="Cascadia Mono, monospace" font-size="7" letter-spacing="1">ICE FIELD</text>
     `;
     svg.appendChild(iceberg);
@@ -211,7 +211,7 @@ export class VoyageMap {
       cy: 206,
       r: 63,
       fill: "none",
-      stroke: "rgba(208,232,232,0.11)",
+      stroke: "rgba(120,174,224,0.2)",
       "stroke-dasharray": "2 8",
     });
     svg.appendChild(dangerZone);
@@ -240,16 +240,16 @@ export class VoyageMap {
 
       const halo = node("circle", {
         r: radius + 7,
-        fill: active ? "rgba(230,161,141,0.12)" : "rgba(255,255,255,0.025)",
-        stroke: active ? "rgba(230,161,141,0.7)" : "rgba(255,255,255,0.16)",
+        fill: active ? "rgba(192,148,228,0.18)" : "rgba(192,148,228,0.06)",
+        stroke: active ? "rgba(135,104,170,0.7)" : "rgba(34,34,34,0.12)",
         "stroke-width": 1,
       });
       group.appendChild(halo);
 
       const circle = node("circle", {
         r: radius,
-        fill: active ? "#c03f13" : "#e9957e",
-        stroke: "#1d1d1b",
+        fill: active ? "#8768aa" : "#c094e4",
+        stroke: "#ffffff",
         "stroke-width": 3,
       });
       group.appendChild(circle);
@@ -257,7 +257,7 @@ export class VoyageMap {
       const count = node("text", {
         y: 3,
         "text-anchor": "middle",
-      fill: "#e2dedb",
+      fill: "#ffffff",
         "font-family": "Cascadia Mono, monospace",
         "font-size": radius > 16 ? 8 : 7,
         "font-weight": 600,
@@ -271,7 +271,7 @@ export class VoyageMap {
         x: meta.labelX,
         y: meta.labelY,
         "text-anchor": meta.align,
-        fill: active ? "#e2dedb" : "rgba(226,222,219,0.75)",
+        fill: active ? "#ffffff" : "#222222",
         "font-family": "Iowan Old Style, Baskerville, serif",
         "font-size": 13,
       });
@@ -282,7 +282,7 @@ export class VoyageMap {
         x: meta.labelX,
         y: meta.labelY + 12,
         "text-anchor": meta.align,
-        fill: "rgba(226,222,219,0.34)",
+        fill: "rgba(34,34,34,0.42)",
         "font-family": "Cascadia Mono, monospace",
         "font-size": 7,
         "letter-spacing": "1",
@@ -295,14 +295,14 @@ export class VoyageMap {
   makeEndPoint(x, y, label, cn, align, offsetX, offsetY) {
     const group = node("g", { transform: `translate(${x} ${y})` });
     group.innerHTML = `
-      <circle r="5" fill="#e2dedb"/>
-      <circle r="10" fill="none" stroke="rgba(255,255,255,0.22)"/>
+      <circle r="5" fill="#222222"/>
+      <circle r="10" fill="none" stroke="rgba(34,34,34,0.18)"/>
     `;
     const text = node("text", {
       x: offsetX,
       y: offsetY,
       "text-anchor": align,
-      fill: "rgba(226,222,219,0.8)",
+      fill: "rgba(34,34,34,0.7)",
       "font-family": "Iowan Old Style, Baskerville, serif",
       "font-size": 13,
     });
@@ -312,7 +312,7 @@ export class VoyageMap {
       x: offsetX,
       y: offsetY + 12,
       "text-anchor": align,
-      fill: "rgba(226,222,219,0.32)",
+      fill: "rgba(34,34,34,0.36)",
       "font-family": "Cascadia Mono, monospace",
       "font-size": 7,
       "letter-spacing": "1",
@@ -325,11 +325,11 @@ export class VoyageMap {
   drawCompass(svg) {
     const group = node("g", { transform: "translate(938 336)" });
     group.innerHTML = `
-      <circle r="28" fill="none" stroke="rgba(255,255,255,0.12)"/>
-      <circle r="19" fill="none" stroke="rgba(255,255,255,0.08)"/>
-      <path d="M 0 -25 L 5 0 L 0 4 L -5 0 Z" fill="#e9957e"/>
-      <path d="M 0 25 L 5 0 L 0 -4 L -5 0 Z" fill="rgba(255,255,255,0.2)"/>
-      <text x="0" y="-34" text-anchor="middle" fill="rgba(255,255,255,0.42)"
+      <circle r="28" fill="none" stroke="rgba(34,34,34,0.12)"/>
+      <circle r="19" fill="none" stroke="rgba(34,34,34,0.08)"/>
+      <path d="M 0 -25 L 5 0 L 0 4 L -5 0 Z" fill="#c094e4"/>
+      <path d="M 0 25 L 5 0 L 0 -4 L -5 0 Z" fill="rgba(34,34,34,0.2)"/>
+      <text x="0" y="-34" text-anchor="middle" fill="rgba(34,34,34,0.42)"
         font-family="Cascadia Mono, monospace" font-size="8">N</text>
     `;
     svg.appendChild(group);
