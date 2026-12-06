@@ -2,6 +2,7 @@ import {
   formatNumber,
   formatPercent,
 } from "./charts.js";
+import * as chartRenderers from "./charts.js";
 import {
   FIELD,
   filterPassengers,
@@ -9,22 +10,25 @@ import {
   validateDashboardPayload,
 } from "./data-contract.js";
 import {
-  renderAgeChart,
   renderClassSexChart,
   renderDeckChart,
   renderDeckLegend,
   renderFareChart,
-  renderFamilyChart,
   renderKpis,
-  renderMobilityBars,
   renderPortPanel,
-  renderRiskList,
   renderScoreSummary,
   renderSummaryTable,
 } from "./charts.js";
 import { DECK_ZONES } from "./deck-config.js";
 import { TitanicShip } from "./ship-model.js";
 import { VoyageMap } from "./voyage-map.js";
+import {
+  renderAgeRidgeDiagram,
+  renderDeckHeatmapDiagram,
+  renderFamilyStripDiagram,
+  renderMarimekkoDiagram,
+  renderSankeyDiagram,
+} from "./chart-lab.js";
 
 const DATA_URL = "./data/processed/dashboard_data.json";
 
@@ -35,27 +39,50 @@ const dom = {
   embarkedFilter: document.querySelector("#embarkedFilter"),
   resetFilters: document.querySelector("#resetFilters"),
   classSexChart: document.querySelector("#classSexChart"),
-  ageChart: document.querySelector("#ageChart"),
   fareChart: document.querySelector("#fareChart"),
-  familyChart: document.querySelector("#familyChart"),
+  editorialAgeRidge: document.querySelector("#editorialAgeRidge"),
+  ageRidgeTitle: document.querySelector("#ageRidgeTitle"),
+  ageRidgeBody: document.querySelector("#ageRidgeBody"),
+  ageRidgeDesc: document.querySelector("#ageRidgeDesc"),
+  editorialFamilyStrip: document.querySelector("#editorialFamilyStrip"),
+  familyStripDesc: document.querySelector("#familyStripDesc"),
   shipDeckChart: document.querySelector("#shipDeckChart"),
   deckZoneLegend: document.querySelector("#deckZoneLegend"),
   deckReadout: document.querySelector("#deckReadout"),
+  deckDetailPanel: document.querySelector("#deckDetailPanel"),
   deckInsight: document.querySelector("#deckInsight"),
+  editorialMosaicChart: document.querySelector("#editorialMosaicChart"),
+  editorialMosaicTitle: document.querySelector("#flowMosaicTitle"),
+  editorialMosaicBody: document.querySelector("#flowMosaicBody"),
+  editorialMosaicDesc: document.querySelector("#flowMosaicDesc"),
+  editorialDeckHeatmapChart: document.querySelector("#editorialDeckHeatmapChart"),
+  flowDeckTitle: document.querySelector("#flowDeckTitle"),
+  flowDeckBody: document.querySelector("#flowDeckBody"),
+  flowDeckDesc: document.querySelector("#flowDeckDesc"),
+  evacuationSankeyChart: document.querySelector("#evacuationSankeyChart"),
+  evacuationSankeyTitle: document.querySelector("#evacuationSankeyTitle"),
+  evacuationSankeyBody: document.querySelector("#evacuationSankeyBody"),
+  evacuationSankeyDesc: document.querySelector("#evacuationSankeyDesc"),
   voyageMap: document.querySelector("#voyageMap"),
   portPanel: document.querySelector("#portPanel"),
-  riskList: document.querySelector("#riskList"),
-  mobilityBars: document.querySelector("#mobilityBars"),
   scoreSummary: document.querySelector("#scoreSummary"),
   summaryTable: document.querySelector("#summaryTable"),
+  roleExperience: document.querySelector("#roleExperience"),
+  rolePass: document.querySelector("#rolePass"),
+  rolePassIdentity: document.querySelector("#rolePassIdentity"),
+  roleAnalysis: document.querySelector("#roleAnalysis"),
+  roleEmbarked: document.querySelector("#roleEmbarked"),
+  drawRole: document.querySelector("#drawRole"),
+  archiveDetails: document.querySelector(".archive-details"),
   classInsight: document.querySelector("#classInsight"),
   fareInsight: document.querySelector("#fareInsight"),
   lifeboatInsight: document.querySelector("#lifeboatInsight"),
   lifeboatRate: document.querySelector("#lifeboatRate"),
-  medianAge: document.querySelector("#medianAge"),
   familyAverage: document.querySelector("#familyAverage"),
   shipScene: document.querySelector("#shipScene"),
   shipFallback: document.querySelector("#shipFallback"),
+  shipFallbackDecks: document.querySelector("#shipFallbackDecks"),
+  shipFocusBadge: document.querySelector("#shipFocusBadge"),
   shipViewControls: document.querySelector("#shipViewControls"),
   nightToggle: document.querySelector("#nightToggle"),
   tooltip: document.querySelector("#chartTooltip"),
@@ -66,6 +93,16 @@ const dom = {
   spreadTotal: document.querySelector("#spreadTotal"),
   footerSpreadLabel: document.querySelector("#footerSpreadLabel"),
   spreadProgressBar: document.querySelector("#spreadProgressBar"),
+  autoPlayToggle: document.querySelector("#autoPlayToggle"),
+  fullScreenToggle: document.querySelector("#fullScreenToggle"),
+  routeShip: document.querySelector("#routeShip"),
+  voyageTimeline: document.querySelector("#voyageTimeline"),
+  routeProgressPath: document.querySelector("#routeProgressPath"),
+  routeCurrentLabel: document.querySelector("#routeCurrentLabel"),
+  paperAtmosphere: document.querySelector("#paperAtmosphere"),
+  coverSurvival: document.querySelector("#coverSurvival"),
+  coverSample: document.querySelector("#coverSample"),
+  coverClassRatio: document.querySelector("#coverClassRatio"),
   storyNavButtons: [...document.querySelectorAll("[data-spread-target]")],
 };
 
@@ -78,12 +115,23 @@ const filters = {
 
 let allRows = [];
 let dictionaries = null;
+let datasetMeta = null;
 let voyageMap = null;
 let ship = null;
 let spreadIndex = 0;
 let selectedDeck = null;
 let hoveredDeck = null;
 let currentDeckData = [];
+let currentDeckRows = [];
+let deckSelectionInitialized = false;
+let autoPlayTimer = null;
+let atmosphereFrame = null;
+let pageTurnTimer = null;
+let narrativeMeta = null;
+let coverNarrativeInitialized = false;
+let lastEmittedDeck = undefined;
+
+const DECK_SELECT_EVENT = "titanic:deck-select";
 
 function refreshIcons() {
   window.lucide?.createIcons({ attrs: { "stroke-width": 1.6 } });
@@ -96,6 +144,86 @@ function median(values) {
   return sorted.length % 2
     ? sorted[middle]
     : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function narrativeValue(...keys) {
+  for (const key of keys) {
+    const value = narrativeMeta?.[key];
+    if (value === null || value === undefined || value === "") continue;
+    if (Number.isFinite(Number(value))) return Number(value);
+  }
+  return null;
+}
+
+function calculateClassRatio(rows) {
+  const firstClass = rows.filter((row) => row[FIELD.pclass] === 1);
+  const thirdClass = rows.filter((row) => row[FIELD.pclass] === 3);
+  const firstRate = survivalRate(firstClass);
+  const thirdRate = survivalRate(thirdClass);
+  return thirdRate > 0 ? firstRate / thirdRate : null;
+}
+
+function animateMetric(element, value, formatter) {
+  if (!element || !Number.isFinite(value)) return;
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  if (reducedMotion) {
+    element.textContent = formatter(value);
+    return;
+  }
+  const start = performance.now();
+  const duration = 900;
+  const step = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = formatter(value * eased);
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function updateCoverNarrative(meta, rows) {
+  narrativeMeta =
+    window.__TITANIC_NARRATIVE__ || meta?.narrative || null;
+  const metaSurvival = Number(meta?.overall_survival_rate_pct);
+  const metaSample = Number(meta?.row_count);
+  const sample =
+    narrativeValue("sampleSize", "sample_size", "rowCount", "row_count", "n") ??
+    (Number.isFinite(metaSample) ? metaSample : rows.length);
+  const survived = narrativeValue(
+    "overallSurvived",
+    "overall_survived",
+  );
+  const narrativeSurvival = narrativeValue(
+    "survivalRatePct",
+    "survival_rate_pct",
+    "overallSurvivalRatePct",
+    "overall_survival_rate_pct",
+  );
+  const survival =
+    narrativeSurvival ??
+    (survived !== null && sample > 0 ? (survived / sample) * 100 : null) ??
+    (Number.isFinite(metaSurvival) ? metaSurvival : survivalRate(rows));
+  const classRatio =
+    narrativeValue(
+      "classRatio",
+      "class_ratio",
+      "classSurvivalRatio",
+      "class_survival_ratio",
+      "firstThirdRatio",
+      "first_third_ratio",
+    ) ?? calculateClassRatio(rows);
+
+  animateMetric(dom.coverSurvival, survival, (value) => formatPercent(value, 1));
+  animateMetric(dom.coverSample, sample, (value) =>
+    formatNumber(Math.round(value)),
+  );
+  animateMetric(
+    dom.coverClassRatio,
+    classRatio,
+    (value) => `${value.toFixed(2)}×`,
+  );
 }
 
 function updateSegments(filterName, value) {
@@ -236,7 +364,16 @@ function updateDeckReadout() {
   );
   if (!activeDeck) {
     dom.deckReadout.innerHTML = "<span>甲板区域</span><strong>—</strong>";
+    if (dom.shipFocusBadge) dom.shipFocusBadge.textContent = "";
     return;
+  }
+  if (dom.shipFocusBadge) {
+    dom.shipFocusBadge.style.setProperty("--focus-color", activeDeck.color);
+    dom.shipFocusBadge.innerHTML = `
+      <i aria-hidden="true"></i>
+      <span>${activeDeck.label}</span>
+      <strong>${formatPercent(activeDeck.rate, 2)}</strong>
+    `;
   }
   dom.deckReadout.innerHTML = `
     <span>${activeDeck.label}${hoveredDeck ? " · 悬停" : ""}</span>
@@ -245,25 +382,99 @@ function updateDeckReadout() {
   `;
 }
 
+function emitDeckSelection(force = false) {
+  const deck = selectedDeck || null;
+  if (!force && deck === lastEmittedDeck) return;
+  lastEmittedDeck = deck;
+  window.dispatchEvent(
+    new CustomEvent(DECK_SELECT_EVENT, {
+      detail: { deck },
+    }),
+  );
+}
+
+function renderShipFallback() {
+  if (!dom.shipFallbackDecks) return;
+  if (!currentDeckData.length) {
+    dom.shipFallbackDecks.innerHTML =
+      '<li class="ship-fallback-empty">当前筛选下暂无甲板样本。</li>';
+    return;
+  }
+  dom.shipFallbackDecks.innerHTML = currentDeckData
+    .map((deck) => {
+      const active = selectedDeck === deck.code;
+      return `
+        <li>
+          <button
+            type="button"
+            class="ship-fallback-deck${active ? " is-active" : ""}"
+            data-deck-code="${deck.code}"
+            aria-pressed="${active}"
+            style="--deck-color: ${deck.color}; --deck-rate: ${Math.max(deck.rate, 1)}%"
+          >
+            <span>${deck.code}</span>
+            <i aria-hidden="true"></i>
+            <strong>${formatPercent(deck.rate, 2)}</strong>
+            <small>${formatNumber(deck.count)} 人</small>
+          </button>
+        </li>
+      `;
+    })
+    .join("");
+}
+
 function applyDeckState() {
   renderDeckChart(dom.shipDeckChart, currentDeckData, selectedDeck);
   renderDeckLegend(dom.deckZoneLegend, currentDeckData, selectedDeck);
+  renderShipFallback();
   if (dom.shipScene) {
     dom.shipScene.dataset.selectedDeck = selectedDeck || "";
   }
   ship?.setDeckData(currentDeckData, selectedDeck);
   updateDeckReadout();
+  renderDeckDetailPanel();
+  emitDeckSelection();
   refreshIcons();
 }
 
-function selectDeck(deckCode) {
-  if (!currentDeckData.some((item) => item.code === deckCode)) return;
-  selectedDeck = deckCode;
+function renderDeckDetailPanel() {
+  if (!dom.deckDetailPanel) return;
+  dom.deckDetailPanel.dataset.deck = selectedDeck || "";
+  const renderer =
+    typeof chartRenderers.renderDeckDetail === "function"
+      ? chartRenderers.renderDeckDetail
+      : typeof window.renderDeckDetail === "function"
+        ? window.renderDeckDetail
+        : null;
+  if (!renderer) return;
+  renderer(dom.deckDetailPanel, {
+    deck: selectedDeck,
+    rows: currentDeckRows,
+    allRows,
+    dictionaries,
+  });
+}
+
+function setDeckSelection(deckCode) {
+  if (
+    deckCode &&
+    !currentDeckData.some((item) => item.code === deckCode)
+  ) {
+    return;
+  }
+  const nextDeck = deckCode || null;
+  if (nextDeck === selectedDeck) return;
+  selectedDeck = nextDeck;
   hoveredDeck = null;
   applyDeckState();
 }
 
+function selectDeck(deckCode) {
+  setDeckSelection(selectedDeck === deckCode ? null : deckCode);
+}
+
 function updateDeckView(rows) {
+  currentDeckRows = rows;
   currentDeckData = buildDeckData(rows, dictionaries);
   if (!currentDeckData.length) {
     selectedDeck = null;
@@ -271,9 +482,15 @@ function updateDeckView(rows) {
     if (dom.deckInsight) dom.deckInsight.textContent = "当前筛选下暂无甲板样本。";
     return;
   }
-  if (!currentDeckData.some((item) => item.code === selectedDeck)) {
-    selectedDeck = [...currentDeckData].sort((a, b) => b.rate - a.rate)[0]
-      .code;
+  if (!deckSelectionInitialized) {
+    if (!currentDeckData.some((item) => item.code === selectedDeck)) {
+      selectedDeck = [...currentDeckData].sort((a, b) => b.rate - a.rate)[0]
+        .code;
+    }
+    deckSelectionInitialized = true;
+  }
+  if (selectedDeck && !currentDeckData.some((item) => item.code === selectedDeck)) {
+    selectedDeck = null;
   }
   applyDeckState();
 
@@ -290,6 +507,189 @@ function updateDeckView(rows) {
   }
 }
 
+function renderEditorialDemographics(rows) {
+  if (dom.editorialAgeRidge) {
+    renderAgeRidgeDiagram(dom.editorialAgeRidge, rows, {
+      title: dom.ageRidgeTitle,
+      body: dom.ageRidgeBody,
+      desc: dom.ageRidgeDesc,
+    });
+  }
+  if (dom.editorialFamilyStrip) {
+    renderFamilyStripDiagram(dom.editorialFamilyStrip, rows, {
+      desc: dom.familyStripDesc,
+    });
+  }
+}
+
+function renderEditorialFlow(rows) {
+  if (dom.editorialMosaicChart) {
+    renderMarimekkoDiagram(dom.editorialMosaicChart, rows, {
+      title: dom.editorialMosaicTitle,
+      body: dom.editorialMosaicBody,
+      desc: dom.editorialMosaicDesc,
+    });
+  }
+  if (dom.evacuationSankeyChart) {
+    renderSankeyDiagram(dom.evacuationSankeyChart, rows, {
+      title: dom.evacuationSankeyTitle,
+      body: dom.evacuationSankeyBody,
+      desc: dom.evacuationSankeyDesc,
+    });
+  }
+  if (dom.editorialDeckHeatmapChart) {
+    renderDeckHeatmapDiagram(dom.editorialDeckHeatmapChart, rows, {
+      title: dom.flowDeckTitle,
+      body: dom.flowDeckBody,
+      desc: dom.flowDeckDesc,
+    });
+  }
+}
+
+function getRoleSelection() {
+  const activeValue = (field) =>
+    dom.roleExperience?.querySelector(
+      `[data-role-field="${field}"] button.is-active`,
+    )?.dataset.value;
+  return {
+    sex: Number(activeValue("sex") || 0),
+    pclass: Number(activeValue("pclass") || 1),
+    ageBand: activeValue("ageBand") || "Adult",
+    embarked: Number(dom.roleEmbarked?.value || 0),
+  };
+}
+
+function updateRolePassPreview() {
+  if (!dom.rolePassIdentity || !dom.roleAnalysis) return;
+  const role = getRoleSelection();
+  const classLabel = { 1: "头等舱", 2: "二等舱", 3: "三等舱" }[role.pclass];
+  const sexLabel = role.sex === 0 ? "女性" : "男性";
+  const ageLabel = {
+    Child: "儿童",
+    Teen: "少年",
+    Adult: "成人",
+    Senior: "长者",
+  }[role.ageBand];
+  const portLabel = {
+    0: "Southampton",
+    1: "Cherbourg",
+    2: "Queenstown",
+  }[role.embarked];
+  const ticket = `T-1912-${role.sex}${role.pclass}-${role.ageBand
+    .slice(0, 2)
+    .toUpperCase()}-${role.embarked}`;
+
+  dom.rolePassIdentity.innerHTML = `
+    <div class="pass-primary">
+      <span>PASSENGER</span>
+      <strong>${classLabel} · ${sexLabel}</strong>
+    </div>
+    <dl class="pass-fields">
+      <div><dt>AGE</dt><dd>${ageLabel}</dd></div>
+      <div><dt>EMBARKED</dt><dd>${portLabel}</dd></div>
+      <div><dt>TICKET</dt><dd>${ticket}</dd></div>
+    </dl>
+  `;
+  dom.rolePass?.classList.remove("is-issued");
+  requestAnimationFrame(() => dom.rolePass?.classList.add("is-issued"));
+
+  const context = {
+    role,
+    rows: filterPassengers(allRows, filters),
+    allRows,
+    dictionaries,
+  };
+  window.dispatchEvent(
+    new CustomEvent("titanic:role-select", {
+      detail: { role },
+    }),
+  );
+
+  const renderer =
+    typeof chartRenderers.renderRoleExperience === "function"
+      ? chartRenderers.renderRoleExperience
+      : typeof window.renderRoleExperience === "function"
+        ? window.renderRoleExperience
+        : null;
+  if (renderer) {
+    renderer(dom.roleAnalysis, context);
+  } else {
+    dom.roleAnalysis.innerHTML = `
+      <p class="role-pending">
+        身份已生成。当前样本中与这份登船条件对应的生还背景，
+        将在数据面板中展开。
+      </p>
+    `;
+  }
+}
+
+function bindRoleExperience() {
+  dom.roleExperience
+    ?.querySelectorAll("[data-role-field]")
+    .forEach((group) => {
+      group.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-value]");
+        if (!button) return;
+        group.querySelectorAll("button").forEach((item) => {
+          const active = item === button;
+          item.classList.toggle("is-active", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+        updateRolePassPreview();
+      });
+    });
+  dom.roleEmbarked?.addEventListener("change", updateRolePassPreview);
+  dom.drawRole?.addEventListener("click", updateRolePassPreview);
+}
+
+function bindArchiveDetails() {
+  dom.archiveDetails?.addEventListener("toggle", () => {
+    if (!dom.archiveDetails.open) return;
+    requestAnimationFrame(() => {
+      dom.archiveDetails.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    });
+  });
+}
+
+function buildRunningHeads() {
+  const spreads = getSpreads();
+  spreads.forEach((spread, index) => {
+    if (spread.querySelector(".paper-running-head")) return;
+    const head = document.createElement("header");
+    head.className = "paper-running-head";
+    head.setAttribute("aria-hidden", "true");
+    head.innerHTML = `
+      <span>The Titanic Ledger</span>
+      <strong>${spread.dataset.spreadLabel || ""}</strong>
+      <span>North Atlantic Edition · Page ${String(index + 1).padStart(
+        2,
+        "0",
+      )} / ${String(spreads.length).padStart(2, "0")}</span>
+    `;
+    spread.prepend(head);
+  });
+}
+
+function exposeRoleExperienceApi() {
+  window.titanicRole = Object.freeze({
+    eventName: "titanic:role-select",
+    getSelection: () => getRoleSelection(),
+    render: updateRolePassPreview,
+  });
+}
+
+function exposeDeckSelectionApi() {
+  window.titanicDeck = Object.freeze({
+    eventName: DECK_SELECT_EVENT,
+    getSelection: () => selectedDeck || null,
+    select: (deckCode) => setDeckSelection(deckCode),
+    clear: () => setDeckSelection(null),
+  });
+}
+
 function update() {
   const rows = filterPassengers(allRows, filters);
   updateSegments("sex", filters.sex);
@@ -301,26 +701,19 @@ function update() {
     allRows.length,
   )}`;
   renderKpis(dom.kpiGrid, rows, allRows);
+  if (!coverNarrativeInitialized) {
+    updateCoverNarrative(datasetMeta, allRows);
+    coverNarrativeInitialized = true;
+  }
   renderClassSexChart(dom.classSexChart, rows, dictionaries);
-  renderAgeChart(dom.ageChart, rows);
   renderFareChart(dom.fareChart, rows);
-  renderFamilyChart(dom.familyChart, rows);
+  renderEditorialDemographics(rows);
   updateDeckView(rows);
-  renderRiskList(dom.riskList, rows);
-  renderMobilityBars(dom.mobilityBars, rows, dictionaries);
+  renderEditorialFlow(rows);
   renderScoreSummary(dom.scoreSummary, rows);
   renderSummaryTable(dom.summaryTable, rows, dictionaries);
   renderPortPanel(dom.portPanel, allRows, dictionaries, filters.embarked);
   voyageMap?.update(allRows, dictionaries, filters.embarked);
-
-  const validAges = rows
-    .map((row) => row[FIELD.age])
-    .filter((value) => Number.isFinite(value) && value >= 0);
-  const ageMedian = median(validAges);
-  updateTextField(
-    dom.medianAge,
-    ageMedian === null ? "—" : `${ageMedian.toFixed(1)} 岁`,
-  );
 
   const familyValues = rows
     .map((row) => row[FIELD.familySize])
@@ -338,6 +731,7 @@ function update() {
   updateClassInsight(rows);
   updateFareInsight(rows);
   updateLifeboatInsight(rows);
+  updateRolePassPreview();
   refreshIcons();
 }
 
@@ -350,6 +744,25 @@ function setSpread(index, behavior = "smooth") {
   if (!spreads.length) return;
   const nextIndex = Math.max(0, Math.min(index, spreads.length - 1));
   const desktop = window.matchMedia("(min-width: 901px)").matches;
+  if (desktop && nextIndex !== spreadIndex) {
+    const direction =
+      nextIndex > spreadIndex
+        ? "is-turning-forward"
+        : "is-turning-backward";
+    window.clearTimeout(pageTurnTimer);
+    dom.spreadTrack.classList.remove(
+      "is-turning-forward",
+      "is-turning-backward",
+    );
+    void dom.spreadTrack.offsetWidth;
+    dom.spreadTrack.classList.add(direction);
+    pageTurnTimer = window.setTimeout(() => {
+      dom.spreadTrack.classList.remove(
+        "is-turning-forward",
+        "is-turning-backward",
+      );
+    }, 1280);
+  }
   if (desktop) {
     spreads.forEach((spread, itemIndex) => {
       const active = itemIndex === nextIndex;
@@ -390,6 +803,21 @@ function updateSpreadStatus(index) {
   if (dom.spreadProgressBar) {
     dom.spreadProgressBar.style.width = `${((safeIndex + 1) / spreads.length) * 100}%`;
   }
+  const routeProgress = Math.max(
+    0.08,
+    safeIndex / Math.max(spreads.length - 1, 1),
+  );
+  document.body.dataset.spread = spreads[safeIndex].id;
+  dom.voyageTimeline?.style.setProperty(
+    "--route-progress",
+    routeProgress.toFixed(4),
+  );
+  if (dom.routeProgressPath) {
+    dom.routeProgressPath.style.strokeDashoffset = String(1 - routeProgress);
+  }
+  if (dom.routeCurrentLabel) {
+    dom.routeCurrentLabel.textContent = `${current} · ${label}`;
+  }
   dom.storyNavButtons.forEach((button) => {
     const active = button.dataset.spreadTarget === spreads[safeIndex].id;
     button.classList.toggle("is-current", active);
@@ -415,37 +843,47 @@ function bindHorizontalReader() {
   dom.prevSpread?.addEventListener("click", () => setSpread(spreadIndex - 1));
   dom.nextSpread?.addEventListener("click", () => setSpread(spreadIndex + 1));
 
-  let wheelAmount = 0;
-  let wheelLockedUntil = 0;
+  let swipeStart = null;
+  const swipeBlocked =
+    "#shipScene, .voyage-map-wrap, .story-nav, .global-filter-bar, button, a, input, select, textarea";
   dom.spreadTrack.addEventListener(
-    "wheel",
+    "pointerdown",
     (event) => {
       if (
-        !window.matchMedia("(min-width: 901px)").matches ||
-        Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+        window.matchMedia("(min-width: 901px)").matches ||
+        !event.isPrimary ||
+        event.target.closest(swipeBlocked)
       ) {
+        swipeStart = null;
         return;
       }
-      const content = event.target
-        .closest(".spread")
-        ?.querySelector(".spread-content");
-      const table = event.target.closest(".ledger-table-wrap");
-      if (
-        (content && content.scrollHeight > content.clientHeight + 2) ||
-        (table && table.scrollHeight > table.clientHeight + 2)
-      ) {
-        return;
-      }
-      event.preventDefault();
-      wheelAmount += event.deltaY + event.deltaX;
-      const now = performance.now();
-      if (Math.abs(wheelAmount) < 28 || now < wheelLockedUntil) return;
-      const direction = Math.sign(wheelAmount);
-      wheelAmount = 0;
-      wheelLockedUntil = now + 720;
-      setSpread(spreadIndex + direction, "auto");
+      swipeStart = {
+        x: event.clientX,
+        y: event.clientY,
+      };
     },
-    { passive: false },
+    { passive: true },
+  );
+  dom.spreadTrack.addEventListener(
+    "pointerup",
+    (event) => {
+      if (!swipeStart) return;
+      const deltaX = event.clientX - swipeStart.x;
+      const deltaY = event.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(deltaX) < 58 || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) {
+        return;
+      }
+      setSpread(spreadIndex + (deltaX < 0 ? 1 : -1), "smooth");
+    },
+    { passive: true },
+  );
+  dom.spreadTrack.addEventListener(
+    "pointercancel",
+    () => {
+      swipeStart = null;
+    },
+    { passive: true },
   );
 
   window.addEventListener("keydown", (event) => {
@@ -464,12 +902,140 @@ function bindHorizontalReader() {
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       setSpread(spreadIndex - 1, "auto");
+    } else if (event.key === "PageDown") {
+      event.preventDefault();
+      setSpread(spreadIndex + 1, "auto");
+    } else if (event.key === "PageUp") {
+      event.preventDefault();
+      setSpread(spreadIndex - 1, "auto");
+    } else if (!event.repeat && event.key.toLowerCase() === "p") {
+      event.preventDefault();
+      setAutoPlaying(!autoPlayTimer);
+    } else if (!event.repeat && event.key.toLowerCase() === "f") {
+      event.preventDefault();
+      toggleFullScreen();
     }
   });
 
   window.addEventListener("resize", () => {
     setSpread(spreadIndex, "auto");
+    if (allRows.length) {
+      const filteredRows = filterPassengers(allRows, filters);
+      renderEditorialDemographics(filteredRows);
+      renderEditorialFlow(filteredRows);
+    }
   });
+}
+
+function setAutoPlaying(enabled) {
+  if (autoPlayTimer) {
+    window.clearInterval(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+  if (enabled) {
+    autoPlayTimer = window.setInterval(() => {
+      const total = getSpreads().length;
+      setSpread(spreadIndex >= total - 1 ? 0 : spreadIndex + 1, "auto");
+    }, 7200);
+  }
+  dom.autoPlayToggle?.classList.toggle("is-active", enabled);
+  dom.autoPlayToggle?.setAttribute("aria-pressed", String(enabled));
+  dom.autoPlayToggle?.setAttribute(
+    "aria-label",
+    enabled ? "暂停自动播放" : "自动播放",
+  );
+}
+
+async function toggleFullScreen() {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen?.();
+    } else {
+      await document.documentElement.requestFullscreen?.();
+    }
+  } catch (error) {
+    console.warn("Fullscreen unavailable:", error);
+  }
+}
+
+function bindPresentationControls() {
+  dom.autoPlayToggle?.addEventListener("click", () => {
+    setAutoPlaying(!autoPlayTimer);
+  });
+  dom.fullScreenToggle?.addEventListener("click", toggleFullScreen);
+  dom.routeShip?.addEventListener("click", () => {
+    const total = getSpreads().length;
+    setSpread(spreadIndex >= total - 1 ? 0 : spreadIndex + 1);
+  });
+  document.addEventListener(
+    "gesturestart",
+    (event) => event.preventDefault(),
+    { passive: false },
+  );
+  document.addEventListener(
+    "gesturechange",
+    (event) => event.preventDefault(),
+    { passive: false },
+  );
+}
+
+function buildPaperAtmosphere() {
+  if (!dom.paperAtmosphere) return;
+  const particles = [
+    [7, 18, 2, 0.16, 0.6],
+    [14, 72, 1.4, 0.12, 1.1],
+    [22, 36, 1.8, 0.2, 0.8],
+    [29, 86, 1.2, 0.1, 1.4],
+    [36, 12, 2.2, 0.13, 0.5],
+    [44, 58, 1.5, 0.16, 1.2],
+    [51, 24, 1.1, 0.12, 0.9],
+    [58, 78, 2, 0.18, 0.7],
+    [65, 42, 1.3, 0.11, 1.5],
+    [72, 90, 1.7, 0.15, 0.8],
+    [79, 15, 1.2, 0.12, 1.1],
+    [84, 62, 2.1, 0.17, 0.6],
+    [89, 31, 1.4, 0.11, 1.3],
+    [94, 82, 1.8, 0.14, 0.9],
+    [10, 48, 1.1, 0.1, 1.5],
+    [47, 92, 1.3, 0.12, 1.2],
+    [69, 6, 1.6, 0.11, 0.7],
+    [91, 54, 1.2, 0.1, 1.4],
+  ];
+  const fragment = document.createDocumentFragment();
+  const nodes = [];
+  particles.forEach(([left, top, size, opacity, depth]) => {
+    const dust = document.createElement("i");
+    dust.style.setProperty("--left", `${left}%`);
+    dust.style.setProperty("--top", `${top}%`);
+    dust.style.setProperty("--size", `${size}px`);
+    dust.style.setProperty("--opacity", opacity);
+    fragment.appendChild(dust);
+    nodes.push({ element: dust, depth });
+  });
+  dom.paperAtmosphere.appendChild(fragment);
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let pointerX = 0;
+  let pointerY = 0;
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      pointerX = event.clientX / window.innerWidth - 0.5;
+      pointerY = event.clientY / window.innerHeight - 0.5;
+      if (atmosphereFrame) return;
+      atmosphereFrame = requestAnimationFrame(() => {
+        nodes.forEach(({ element, depth }) => {
+          element.style.transform = `translate3d(${(
+            pointerX *
+            depth *
+            10
+          ).toFixed(2)}px, ${(pointerY * depth * 7).toFixed(2)}px, 0)`;
+        });
+        atmosphereFrame = null;
+      });
+    },
+    { passive: true },
+  );
 }
 
 function bindFilters() {
@@ -566,6 +1132,9 @@ function bindDeckInteractions() {
   dom.deckZoneLegend.addEventListener("click", (event) => {
     activateFromTarget(event.target);
   });
+  dom.shipFallback?.addEventListener("click", (event) => {
+    activateFromTarget(event.target);
+  });
 }
 
 function initShip() {
@@ -585,31 +1154,9 @@ function initShip() {
     console.warn("WebGL ship view unavailable:", error);
     dom.shipScene.hidden = true;
     dom.shipFallback.hidden = false;
+    if (dom.shipFocusBadge) dom.shipFocusBadge.hidden = true;
+    renderShipFallback();
   }
-}
-
-function initNavigation() {
-  const links = [...document.querySelectorAll(".nav-links a")];
-  const sections = links
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
-  if (!sections.length) return;
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const active = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!active) return;
-      links.forEach((link) => {
-        link.classList.toggle(
-          "is-current",
-          link.getAttribute("href") === `#${active.target.id}`,
-        );
-      });
-    },
-    { rootMargin: "-25% 0px -60% 0px", threshold: [0.05, 0.25, 0.5] },
-  );
-  sections.forEach((section) => observer.observe(section));
 }
 
 async function boot() {
@@ -620,15 +1167,28 @@ async function boot() {
     const payload = validateDashboardPayload(await response.json());
     allRows = payload.rows;
     dictionaries = payload.dictionaries;
+    datasetMeta = payload.meta;
+    window.__TITANIC_META__ = payload.meta;
+    window.__TITANIC_NARRATIVE__ = payload.meta.narrative || null;
+    window.__TITANIC_LEAKAGE_FIELDS__ =
+      payload.meta.leakageFields || [];
+    window.__TITANIC_CONTEXTUAL_FIELDS__ =
+      payload.meta.contextualFields || [];
     voyageMap = new VoyageMap(dom.voyageMap, setPortFilter);
     voyageMap.bindEvents(dom.voyageMap);
     bindFilters();
     bindTooltips();
     bindShipControls();
     bindDeckInteractions();
+    bindRoleExperience();
+    bindArchiveDetails();
+    buildRunningHeads();
+    bindPresentationControls();
+    buildPaperAtmosphere();
     bindHorizontalReader();
     initShip();
-    initNavigation();
+    exposeRoleExperienceApi();
+    exposeDeckSelectionApi();
     update();
     dom.loading.classList.add("is-hidden");
   } catch (error) {

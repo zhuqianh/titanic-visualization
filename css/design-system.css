@@ -38,6 +38,14 @@
   src: url("../assets/fonts/jetbrains-mono-500.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "Morganite";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("../assets/fonts/Morganite_black.ttf") format("truetype");
+}
+
 :root {
   --paper: #ffffff;
   --bone: #fff9f3;
@@ -66,8 +74,14 @@
   --data-plum: #8768aa;
   --data-green: #55b98c;
 
-  --display: "Inter", "Microsoft YaHei", "PingFang SC", sans-serif;
-  --body: "Inter", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --headline: "Bleeding Cowboys", "Helvetica Neue", Helvetica, sans-serif;
+  --script: "Bleeding Cowboys", "Segoe Script", cursive;
+  --cn-title: "Nanxi Ink Song", "Songti SC", "STSong", "SimSun", serif;
+  --cn-sans: "Morganite", "Microsoft YaHei", "PingFang SC",
+    "Noto Sans CJK SC", sans-serif;
+  --body: "Morganite", "Helvetica Neue", Helvetica, Arial, "Microsoft YaHei",
+    "PingFang SC", "Noto Sans CJK SC", sans-serif;
   --mono: "JetBrains Mono", "Cascadia Mono", monospace;
 
   --page-max-width: 1200px;
@@ -77,6 +91,7 @@
   --gutter: clamp(24px, 4.8vw, 72px);
   --masthead-height: 70px;
   --nav-height: 52px;
+  --filter-height: 48px;
   --footer-height: 42px;
   --rule: rgba(34, 34, 34, 0.12);
   --fine-rule: rgba(34, 34, 34, 0.08);

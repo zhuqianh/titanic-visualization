@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "validator": "analysis/validate_dashboard_contract.py",
+  "input": "data/processed/dashboard_data.json",
+  "output": "analysis/dashboard_contract_report.json",
+  "status": "pass",
+  "summary": {
+    "checks_total": 23,
+    "checks_passed": 23,
+    "checks_failed": 0,
+    "row_count": 20000,
+    "dictionary_count": 36,
+    "field_count": 32,
+    "invalid_row_width_count": 0,
+    "survived_count": 5485,
+    "survival_rate_pct": 27.425,
+    "age_missing_count": 600,
+    "invalid_category_dictionaries": [],
+    "deck_dictionary": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "Unknown"
+    ],
+    "deck_row_counts": {
+      "F": 5517,
+      "D": 2207,
+      "E": 4953,
+      "G": 3919,
+      "A": 1224,
+      "C": 967,
+      "B": 1213
+    },
+    "narrative": {
+      "overallSurvived": 5485,
+      "classRatio": 7.49,
+      "portSpreadPct": 2.19,
+      "ageMissing": 600,
+      "knownAges": 19400
+    },
+    "narrative_expected": {
+      "overallSurvived": 5485,
+      "classRatio": 7.49,
+      "portSpreadPct": 2.19,
+      "ageMissing": 600,
+      "knownAges": 19400
+    }
+  },
+  "checks": [
+    {
+      "id": "input.load",
+      "label": "读取并解析输入 JSON",
+      "passed": true,
+      "details": {}
+    },
+    {
+      "id": "root.structure",
+      "label": "根对象包含 meta、dictionaries、rows",
+      "passed": true,
+      "details": {
+        "is_object": true,
+        "missing_keys": [],
+        "actual_keys": [
+          "meta",
+          "dictionaries",
+          "rows"
+        ]
+      }
+    },
+    {
+      "id": "root.child_types",
+      "label": "meta 与 dictionaries 为对象，rows 为数组",
+      "passed": true,
+      "details": {
+        "meta_is_object": true,
+        "dictionaries_is_object": true,
+        "rows_is_array": true
+      }
+    },
+    {
+      "id": "meta.fields",
+      "label": "meta.fields 与前端 32 字段契约完全一致",
+      "passed": true,
+      "details": {
+        "expected_count": 32,
+        "actual_count": 32,
+        "matches": true
+      }
+    },
+    {
+      "id": "meta.row_count",
+      "label": "meta.row_count 为 20,000",
+      "passed": true,
+      "details": {
+        "expected": 20000,
+        "actual": 20000
+      }
+    },
+    {
+      "id": "rows.count",
+      "label": "rows 行数为 20,000",
+      "passed": true,
+      "details": {
+        "expected": 20000,
+        "actual": 20000
+      }
+    },
+    {
+      "id": "rows.width",
+      "label": "每行恰好包含 32 个值",
+      "passed": true,
+      "details": {
+        "expected": 32,
+        "invalid_count": 0,
+        "first_invalid_rows": []
+      }
+    },
+    {
+      "id": "values.survived",
+      "label": "Survived 的值为数值 0 或 1",
+      "passed": true,
+      "details": {
+        "invalid_count": 0,
+        "first_invalid_rows": []
+      }
+    },
+    {
+      "id": "values.survived_total",
+      "label": "生还总数为 5,485",
+      "passed": true,
+      "details": {
+        "expected": 5485,
+        "actual": 5485
+      }
+    },
+    {
+      "id": "values.survival_rate",
+      "label": "全量生还率为 27.425%",
+      "passed": true,
+      "details": {
+        "expected_pct": 27.425,
+        "actual_pct": 27.425
+      }
+    },
+    {
+      "id": "meta.survival_rate",
+      "label": "meta 中的总体生还率与 27.425% 一致",
+      "passed": true,
+      "details": {
+        "expected_pct": 27.425,
+        "actual_pct": 27.425
+      }
+    },
+    {
+      "id": "values.pclass",
+      "label": "Pclass 仅包含 1、2、3",
+      "passed": true,
+      "details": {
+        "invalid_count": 0,
+        "first_invalid_rows": []
+      }
+    },
+    {
+      "id": "values.age_missing",
+      "label": "Age 使用 -1 表示缺失且缺失恰为 600 条",
+      "passed": true,
+      "details": {
+        "expected_missing": 600,
+        "actual_missing": 600,
+        "invalid_count": 0,
+        "first_invalid_rows": []
+      }
+    },
+    {
+      "id": "dictionaries.required",
+      "label": "11 个关键分类字典均存在且非空",
+      "passed": true,
+      "details": {
+        "required": [
+          "sex",
+          "ageBand",
+          "fareBand",
+          "embarked",
+          "deck",
+          "cabinType",
+          "mobility",
+          "socialClass",
+          "wealth",
+          "responseBehavior",
+          "stressResponse"
+        ],
+        "missing": [],
+        "invalid": []
+      }
+    },
+    {
+      "id": "dictionaries.sex_order",
+      "label": "sex 字典顺序为 Female、Male",
+      "passed": true,
+      "details": {
+        "expected": [
+          "Female",
+          "Male"
+        ],
+        "actual": [
+          "Female",
+          "Male"
+        ]
+      }
+    },
+    {
+      "id": "dictionaries.indexes",
+      "label": "所有分类字段的字典下标都在有效范围内",
+      "passed": true,
+      "details": {
+        "invalid": {}
+      }
+    },
+    {
+      "id": "dictionaries.deck_ag",
+      "label": "deck 与 shipDeck 字典均以 A-G 顺序开头",
+      "passed": true,
+      "details": {
+        "expected_prefix": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "deck_prefix": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "ship_deck_prefix": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      }
+    },
+    {
+      "id": "dictionaries.deck_alias",
+      "label": "deck 与 shipDeck 字典内容一致",
+      "passed": true,
+      "details": {
+        "matches": true,
+        "deck_size": 8,
+        "ship_deck_size": 8
+      }
+    },
+    {
+      "id": "rows.deck_encoding",
+      "label": "ShipDeck 行编码可由 deck 字典完整解码",
+      "passed": true,
+      "details": {
+        "invalid_count": 0,
+        "first_invalid_rows": []
+      }
+    },
+    {
+      "id": "rows.age_band_consistency",
+      "label": "Age=-1 的行与 AgeBand=Unknown 的行完全对应",
+      "passed": true,
+      "details": {
+        "invalid_count": 0,
+        "first_invalid_rows": []
+      }
+    },
+    {
+      "id": "meta.narrative",
+      "label": "meta.narrative 的五个动态数字与 rows 重算结果一致",
+      "passed": true,
+      "details": {
+        "expected": {
+          "overallSurvived": 5485,
+          "classRatio": 7.49,
+          "portSpreadPct": 2.19,
+          "ageMissing": 600,
+          "knownAges": 19400
+        },
+        "actual": {
+          "overallSurvived": 5485,
+          "classRatio": 7.49,
+          "portSpreadPct": 2.19,
+          "ageMissing": 600,
+          "knownAges": 19400
+        },
+        "required_keys": [
+          "overallSurvived",
+          "classRatio",
+          "portSpreadPct",
+          "ageMissing",
+          "knownAges"
+        ]
+      }
+    },
+    {
+      "id": "meta.leakage_fields",
+      "label": "meta.leakageFields 覆盖全部结果泄漏字段且无重复",
+      "passed": true,
+      "details": {
+        "expected_required": [
+          "LifeboatAssigned",
+          "EvacuationCompleted",
+          "RescueTime",
+          "SurvivalProbabilityScore"
+        ],
+        "missing": [],
+        "duplicates": [],
+        "actual": [
+          "LifeboatAssigned",
+          "EvacuationCompleted",
+          "RescueTime",
+          "SurvivalProbabilityScore"
+        ]
+      }
+    },
+    {
+      "id": "meta.synthetic_source",
+      "label": "meta.source 明确标注 synthetic 并包含合成数据说明",
+      "passed": true,
+      "details": {
+        "source": "synthetic:titanic_large_dataset(1).csv",
+        "data_classification": "synthetic",
+        "source_note": "20,000-row synthetic sample; not official or historical passenger-level records."
+      }
+    }
+  ],
+  "failures": []
+}

@@ -69,6 +69,68 @@ BOOLEAN_FIELDS = {
 }
 MISSING_TOKENS = {"", "nan", "NaN", "NULL", "null", "None"}
 
+DASHBOARD_FIELDS = [
+    "Survived",
+    "Pclass",
+    "Sex",
+    "Age",
+    "AgeBand",
+    "Fare",
+    "FareBand",
+    "Embarked",
+    "FamilySize",
+    "IsAlone",
+    "ShipDeck",
+    "ShipSection",
+    "CabinType",
+    "LifeboatAssigned",
+    "DistanceToLifeboat",
+    "EmergencyPriority",
+    "MobilityStatus",
+    "EmergencyAlarmHeard",
+    "LifeJacketAvailable",
+    "EvacuationCompleted",
+    "RescueTime",
+    "SurvivalProbabilityScore",
+    "SocialClass",
+    "WealthCategory",
+    "Nationality",
+    "CountryOfOrigin",
+    "TravelPurpose",
+    "BookingChannel",
+    "EmergencyResponseBehavior",
+    "StressResponse",
+    "DecisionTimeSeconds",
+    "FamilyRelationship",
+]
+
+LEAKAGE_FIELDS = [
+    "LifeboatAssigned",
+    "EvacuationCompleted",
+    "RescueTime",
+    "SurvivalProbabilityScore",
+]
+
+CONTEXTUAL_FIELDS = [
+    "EmergencyPriority",
+    "MobilityStatus",
+    "EmergencyAlarmHeard",
+    "LifeJacketAvailable",
+    "DecisionTimeSeconds",
+]
+
+LEAKAGE_RISK_LEVELS = {
+    "LifeboatAssigned": "high",
+    "EvacuationCompleted": "high",
+    "RescueTime": "high",
+    "SurvivalProbabilityScore": "high",
+    "EmergencyPriority": "contextual",
+    "MobilityStatus": "contextual",
+    "EmergencyAlarmHeard": "contextual",
+    "LifeJacketAvailable": "contextual",
+    "DecisionTimeSeconds": "contextual",
+}
+
 GROUP_FIELDS = [
     "Sex",
     "Pclass",
@@ -492,6 +554,159 @@ def rounded(value: float | None, digits: int = 4) -> float | None:
     return round(value, digits) if value is not None else None
 
 
+def group_evidence(rows: list[dict[str, object]], field: str) -> list[dict[str, object]]:
+    groups: dict[str, list[dict[str, object]]] = defaultdict(list)
+    for row in rows:
+        value = row.get(field)
+        label = "<missing>" if value is None else str(value)
+        groups[label].append(row)
+
+    evidence = []
+    for label, group_rows in sorted(groups.items()):
+        survived = sum(int(row["Survived"] or 0) for row in group_rows)
+        evidence.append(
+            {
+                "value": label,
+                "count": len(group_rows),
+                "survived": survived,
+                "survival_rate_pct": round(survived / len(group_rows) * 100, 4),
+            }
+        )
+    return evidence
+
+
+def numeric_evidence(rows: list[dict[str, object]], field: str) -> dict[str, object]:
+    values_by_outcome: dict[int, list[float]] = {0: [], 1: []}
+    missing_count = 0
+    pairs: list[tuple[float, int]] = []
+    for row in rows:
+        value = row.get(field)
+        outcome = int(row["Survived"] or 0)
+        if value is None:
+            missing_count += 1
+            continue
+        numeric_value = float(value)
+        values_by_outcome[outcome].append(numeric_value)
+        pairs.append((numeric_value, outcome))
+
+    mean_by_outcome = {
+        str(outcome): round(sum(values) / len(values), 4)
+        for outcome, values in values_by_outcome.items()
+        if values
+    }
+    correlation = None
+    if len(pairs) >= 2:
+        mean_x = sum(value for value, _ in pairs) / len(pairs)
+        mean_y = sum(outcome for _, outcome in pairs) / len(pairs)
+        variance_x = sum((value - mean_x) ** 2 for value, _ in pairs)
+        variance_y = sum((outcome - mean_y) ** 2 for _, outcome in pairs)
+        if variance_x > 0 and variance_y > 0:
+            covariance = sum(
+                (value - mean_x) * (outcome - mean_y)
+                for value, outcome in pairs
+            )
+            correlation = round(
+                covariance / math.sqrt(variance_x * variance_y),
+                4,
+            )
+
+    return {
+        "missing_count": missing_count,
+        "present_by_survived": {
+            str(outcome): len(values)
+            for outcome, values in values_by_outcome.items()
+        },
+        "mean_by_survived": mean_by_outcome,
+        "correlation_with_survived": correlation,
+    }
+
+
+def build_narrative(
+    rows: list[dict[str, object]],
+    class_rates: dict[str, dict[str, object]],
+    port_rates: dict[str, dict[str, object]],
+) -> dict[str, int | float]:
+    total = len(rows)
+    survived = sum(int(row["Survived"] or 0) for row in rows)
+    age_missing = sum(row.get("AgeBand") == "Unknown" for row in rows)
+    class_ratio = (
+        float(class_rates["1"]["survival_rate_pct"])
+        / float(class_rates["3"]["survival_rate_pct"])
+    )
+    port_values = [
+        float(item["survival_rate_pct"]) for item in port_rates.values()
+    ]
+    return {
+        "overallSurvived": survived,
+        "classRatio": round(class_ratio, 2),
+        "portSpreadPct": round(max(port_values) - min(port_values), 2),
+        "ageMissing": age_missing,
+        "knownAges": total - age_missing,
+    }
+
+
+def build_port_analysis(
+    port_rates: dict[str, dict[str, object]],
+) -> dict[str, object]:
+    preferred_order = ["Southampton", "Cherbourg", "Queenstown"]
+    rates = [
+        {
+            "port": port,
+            "count": int(port_rates[port]["count"]),
+            "survived": int(port_rates[port]["survived"]),
+            "survival_rate_pct": float(
+                port_rates[port]["survival_rate_pct"]
+            ),
+        }
+        for port in preferred_order
+        if port in port_rates
+    ]
+    values = [item["survival_rate_pct"] for item in rates]
+    return {
+        "definition": (
+            "Embarked groups are mutually exclusive descriptive groups; "
+            "rates are unadjusted and should not be read as causal port effects."
+        ),
+        "rates": rates,
+        "range_pp": round(max(values) - min(values), 4),
+        "interpretation": (
+            "The port difference is small and is best used for geographic "
+            "storytelling, not for explaining class or sex differences."
+        ),
+    }
+
+
+def build_leakage_audit(
+    rows: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    binary_fields = {
+        "LifeboatAssigned",
+        "EvacuationCompleted",
+        "EmergencyAlarmHeard",
+        "LifeJacketAvailable",
+    }
+    category_fields = {"EmergencyPriority", "MobilityStatus"}
+    caveat = "结果字段，仅作流程记录，不作因果解释。"
+
+    audit = []
+    for column in LEAKAGE_FIELDS + CONTEXTUAL_FIELDS:
+        if column in binary_fields or column in category_fields:
+            evidence: dict[str, object] = {
+                "groups": group_evidence(rows, column)
+            }
+        else:
+            evidence = numeric_evidence(rows, column)
+        audit.append(
+            {
+                "field": column,
+                "risk_level": LEAKAGE_RISK_LEVELS[column],
+                "evidence": evidence,
+                "caveat": caveat,
+            }
+        )
+    return audit
+
+
 def main() -> None:
     args = parse_args()
     output_dir = args.output_dir.resolve()
@@ -523,6 +738,7 @@ def main() -> None:
 
     quality = {
         "source_file": args.input.name,
+        "data_classification": "synthetic",
         "row_count": total,
         "raw_column_count": len(raw_fieldnames),
         "clean_column_count": len(CLEAN_FIELDS),
@@ -609,6 +825,9 @@ def main() -> None:
     lifeboat_rates = {
         str(item["value"]): item for item in grouped.get("LifeboatAssigned", [])
     }
+    narrative = build_narrative(rows, class_rates, port_rates)
+    port_analysis = build_port_analysis(port_rates)
+    leakage_audit = build_leakage_audit(rows)
 
     cross_class_sex = []
     for passenger_class in [1, 2, 3]:
@@ -697,6 +916,15 @@ def main() -> None:
         "class_sex_cross": cross_class_sex,
         "numeric_profiles": numeric_profiles,
         "group_summaries": grouped,
+        "port_analysis": port_analysis,
+        "leakage_audit": leakage_audit,
+        "synthetic_data": {
+            "is_synthetic": True,
+            "declaration": (
+                "This is a 20,000-row synthetic sample, not an official "
+                "historical passenger roster."
+            ),
+        },
         "visualization_recommendations": [
             "主视图采用舱等 × 性别分组条形图或热力图，突出两个主分界。",
             "年龄使用分布与生还率双轴图，并单独标注缺失年龄。",
@@ -716,40 +944,7 @@ def main() -> None:
     ) as handle:
         json.dump(findings, handle, ensure_ascii=False, indent=2)
 
-    dashboard_fields = [
-        "Survived",
-        "Pclass",
-        "Sex",
-        "Age",
-        "AgeBand",
-        "Fare",
-        "FareBand",
-        "Embarked",
-        "FamilySize",
-        "IsAlone",
-        "ShipDeck",
-        "ShipSection",
-        "CabinType",
-        "LifeboatAssigned",
-        "DistanceToLifeboat",
-        "EmergencyPriority",
-        "MobilityStatus",
-        "EmergencyAlarmHeard",
-        "LifeJacketAvailable",
-        "EvacuationCompleted",
-        "RescueTime",
-        "SurvivalProbabilityScore",
-        "SocialClass",
-        "WealthCategory",
-        "Nationality",
-        "CountryOfOrigin",
-        "TravelPurpose",
-        "BookingChannel",
-        "EmergencyResponseBehavior",
-        "StressResponse",
-        "DecisionTimeSeconds",
-        "FamilyRelationship",
-    ]
+    dashboard_fields = DASHBOARD_FIELDS
     category_fields = [
         field for field in dashboard_fields if field not in NUMERIC_FIELDS | BOOLEAN_FIELDS
     ]
@@ -776,7 +971,16 @@ def main() -> None:
 
     dashboard = {
         "meta": {
-            "source": args.input.name,
+            "source": f"synthetic:{args.input.name}",
+            "source_file": args.input.name,
+            "data_classification": "synthetic",
+            "source_note": (
+                "20,000-row synthetic sample; not official or historical "
+                "passenger-level records."
+            ),
+            "narrative": narrative,
+            "leakageFields": LEAKAGE_FIELDS,
+            "contextualFields": CONTEXTUAL_FIELDS,
             "row_count": total,
             "fields": dashboard_fields,
             "numeric_or_boolean_fields": [
@@ -802,6 +1006,16 @@ def main() -> None:
 - 清洗后分析字段：{len(CLEAN_FIELDS)} 个
 - 重复 PassengerId：{duplicate_ids}
 - 总体生还率：{overall_rate:.2f}%（{survived_count:,} 人）
+
+## 数据性质
+
+这是 20,000 行合成数据，不是官方或真实的 1912 年乘客名册。所有字段只用于
+合成场景下的可视化、筛选和分析演示，不应被表述为历史事实或因果证据。
+
+## 港口口径
+
+登船港生还率为描述性、未调整口径。当前三个港口的生还率极差为
+{narrative['portSpreadPct']:.2f} 个百分点，适合地理叙事，但不足以解释阶层差异。
 
 ## 已完成处理
 

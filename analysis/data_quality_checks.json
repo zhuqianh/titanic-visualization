@@ -1,5 +1,6 @@
 {
   "source_file": "titanic_large_dataset(1).csv",
+  "data_classification": "synthetic",
   "row_count": 20000,
   "raw_column_count": 141,
   "clean_column_count": 34,

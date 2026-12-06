@@ -789,6 +789,231 @@
       }
     ]
   },
+  "port_analysis": {
+    "definition": "Embarked groups are mutually exclusive descriptive groups; rates are unadjusted and should not be read as causal port effects.",
+    "rates": [
+      {
+        "port": "Southampton",
+        "count": 14328,
+        "survived": 3932,
+        "survival_rate_pct": 27.4428
+      },
+      {
+        "port": "Cherbourg",
+        "count": 3819,
+        "survived": 1073,
+        "survival_rate_pct": 28.0964
+      },
+      {
+        "port": "Queenstown",
+        "count": 1853,
+        "survived": 480,
+        "survival_rate_pct": 25.9039
+      }
+    ],
+    "range_pp": 2.1925,
+    "interpretation": "The port difference is small and is best used for geographic storytelling, not for explaining class or sex differences."
+  },
+  "leakage_audit": [
+    {
+      "field": "LifeboatAssigned",
+      "risk_level": "high",
+      "evidence": {
+        "groups": [
+          {
+            "value": "0",
+            "count": 14809,
+            "survived": 294,
+            "survival_rate_pct": 1.9853
+          },
+          {
+            "value": "1",
+            "count": 5191,
+            "survived": 5191,
+            "survival_rate_pct": 100.0
+          }
+        ]
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "EvacuationCompleted",
+      "risk_level": "high",
+      "evidence": {
+        "groups": [
+          {
+            "value": "0",
+            "count": 14515,
+            "survived": 0,
+            "survival_rate_pct": 0.0
+          },
+          {
+            "value": "1",
+            "count": 5485,
+            "survived": 5485,
+            "survival_rate_pct": 100.0
+          }
+        ]
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "RescueTime",
+      "risk_level": "high",
+      "evidence": {
+        "missing_count": 15887,
+        "present_by_survived": {
+          "0": 0,
+          "1": 4113
+        },
+        "mean_by_survived": {
+          "1": 104.3433
+        },
+        "correlation_with_survived": null
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "SurvivalProbabilityScore",
+      "risk_level": "high",
+      "evidence": {
+        "missing_count": 0,
+        "present_by_survived": {
+          "0": 14515,
+          "1": 5485
+        },
+        "mean_by_survived": {
+          "0": 0.1905,
+          "1": 0.7171
+        },
+        "correlation_with_survived": 0.8637
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "EmergencyPriority",
+      "risk_level": "contextual",
+      "evidence": {
+        "groups": [
+          {
+            "value": "Critical",
+            "count": 710,
+            "survived": 188,
+            "survival_rate_pct": 26.4789
+          },
+          {
+            "value": "High",
+            "count": 1670,
+            "survived": 408,
+            "survival_rate_pct": 24.4311
+          },
+          {
+            "value": "Low",
+            "count": 10709,
+            "survived": 3066,
+            "survival_rate_pct": 28.6301
+          },
+          {
+            "value": "Medium",
+            "count": 6911,
+            "survived": 1823,
+            "survival_rate_pct": 26.3782
+          }
+        ]
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "MobilityStatus",
+      "risk_level": "contextual",
+      "evidence": {
+        "groups": [
+          {
+            "value": "Assisted",
+            "count": 1276,
+            "survived": 316,
+            "survival_rate_pct": 24.7649
+          },
+          {
+            "value": "Mobile",
+            "count": 18442,
+            "survived": 5081,
+            "survival_rate_pct": 27.5512
+          },
+          {
+            "value": "Wheelchair",
+            "count": 282,
+            "survived": 88,
+            "survival_rate_pct": 31.2057
+          }
+        ]
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "EmergencyAlarmHeard",
+      "risk_level": "contextual",
+      "evidence": {
+        "groups": [
+          {
+            "value": "0",
+            "count": 2901,
+            "survived": 780,
+            "survival_rate_pct": 26.8873
+          },
+          {
+            "value": "1",
+            "count": 17099,
+            "survived": 4705,
+            "survival_rate_pct": 27.5162
+          }
+        ]
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "LifeJacketAvailable",
+      "risk_level": "contextual",
+      "evidence": {
+        "groups": [
+          {
+            "value": "0",
+            "count": 2054,
+            "survived": 580,
+            "survival_rate_pct": 28.2376
+          },
+          {
+            "value": "1",
+            "count": 17946,
+            "survived": 4905,
+            "survival_rate_pct": 27.332
+          }
+        ]
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    },
+    {
+      "field": "DecisionTimeSeconds",
+      "risk_level": "contextual",
+      "evidence": {
+        "missing_count": 0,
+        "present_by_survived": {
+          "0": 14515,
+          "1": 5485
+        },
+        "mean_by_survived": {
+          "0": 5.995,
+          "1": 5.9712
+        },
+        "correlation_with_survived": -0.0025
+      },
+      "caveat": "结果字段，仅作流程记录，不作因果解释。"
+    }
+  ],
+  "synthetic_data": {
+    "is_synthetic": true,
+    "declaration": "This is a 20,000-row synthetic sample, not an official historical passenger roster."
+  },
   "visualization_recommendations": [
     "主视图采用舱等 × 性别分组条形图或热力图，突出两个主分界。",
     "年龄使用分布与生还率双轴图，并单独标注缺失年龄。",

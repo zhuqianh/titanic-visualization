@@ -103,7 +103,9 @@ export class TitanicShip {
       alpha: true,
       powerPreference: "high-performance",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, window.innerWidth <= 900 ? 1.5 : 2),
+    );
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -130,20 +132,31 @@ export class TitanicShip {
     this.windowLights = [];
     this.deckGroups = new Map();
     this.deckMaterials = new Map();
+    this.deckOutlines = new Map();
     this.deckHitMeshes = [];
+    this.structureMaterials = [];
+    this.hullOutline = null;
     this.selectedDeck = null;
     this.stars = null;
     this.raycaster = new THREE.Raycaster();
     this.pointerNdc = new THREE.Vector2();
+    this.cameraSpherical = new THREE.Spherical();
+    this.cameraOffset = new THREE.Vector3();
+    this.isInView = true;
+    this.animationFrame = null;
+    this.isDestroyed = false;
+    this.intersectionObserver = null;
+    this.handleVisibilityChange = () => this.syncRenderingActivity();
 
     this.buildScene();
     this.buildLights();
     this.bindEvents();
+    this.bindVisibility();
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
     this.resize();
-    this.animate();
+    this.syncRenderingActivity();
   }
 
   buildScene() {
@@ -156,32 +169,50 @@ export class TitanicShip {
       roughness: 0.73,
       metalness: 0.12,
     });
-    const hull = new THREE.Mesh(createHullGeometry(), hullMaterial);
+    this.registerStructureMaterial(hullMaterial, 0.13);
+    const hullGeometry = createHullGeometry();
+    const hull = new THREE.Mesh(hullGeometry, hullMaterial);
     this.ship.add(hull);
+    this.hullOutline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(hullGeometry, 24),
+      new THREE.LineBasicMaterial({
+        color: 0xa8abb1,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+      }),
+    );
+    this.hullOutline.visible = false;
+    this.ship.add(this.hullOutline);
 
     const cream = new THREE.MeshStandardMaterial({
       color: COLORS.white,
       roughness: 0.63,
       metalness: 0.08,
     });
+    this.registerStructureMaterial(cream, 0.2);
     const deckMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.deck,
       roughness: 0.88,
     });
+    this.registerStructureMaterial(deckMaterial, 0.16);
     const dark = new THREE.MeshStandardMaterial({
       color: 0x222a29,
       roughness: 0.68,
       metalness: 0.18,
     });
+    this.registerStructureMaterial(dark, 0.16);
     const funnelMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.funnel,
       roughness: 0.6,
       metalness: 0.08,
     });
+    this.registerStructureMaterial(funnelMaterial, 0.14);
     const funnelTipMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.funnelTip,
       roughness: 0.74,
     });
+    this.registerStructureMaterial(funnelTipMaterial, 0.14);
 
     addBox(this.ship, [7.5, 0.22, 22.5], [0, 2.08, -0.25], deckMaterial);
     addBox(this.ship, [6.7, 1.12, 19.6], [0, 2.68, -0.6], cream);
@@ -193,6 +224,7 @@ export class TitanicShip {
       color: 0x7f6850,
       roughness: 0.72,
     });
+    this.registerStructureMaterial(bridgeMaterial, 0.16);
     addBox(this.ship, [4.01, 0.27, 0.52], [0, 4.79, 6.0], bridgeMaterial);
 
     const funnelZ = [6.3, 3.45, 0.4, -2.85];
@@ -246,6 +278,7 @@ export class TitanicShip {
       color: 0xd7d4c5,
       roughness: 0.86,
     });
+    this.registerStructureMaterial(boatMaterial, 0.16);
     for (let index = 0; index < 8; index += 1) {
       const z = 4.8 - index * 1.36;
       [-3.8, 3.8].forEach((x) => {
@@ -264,6 +297,7 @@ export class TitanicShip {
       color: 0xd8d1c2,
       roughness: 0.75,
     });
+    this.registerStructureMaterial(railMaterial, 0.2);
     [-3.82, 3.82].forEach((x) => {
       addBox(this.ship, [0.03, 0.42, 19.1], [x, 3.54, -0.6], railMaterial);
     });
@@ -279,6 +313,7 @@ export class TitanicShip {
       const taper = Math.max(0.35, 1 - Math.abs((z + 2) / 25));
       [-1, 1].forEach((side) => {
         const light = new THREE.Mesh(windowGeometry, litMaterial.clone());
+        this.registerStructureMaterial(light.material, 0.08);
         light.position.set(side * (3.86 * taper + 0.03), 2.75, z);
         light.userData.baseOpacity = 0.76;
         this.ship.add(light);
@@ -291,6 +326,7 @@ export class TitanicShip {
       roughness: 0.48,
       metalness: 0.52,
     });
+    this.registerStructureMaterial(propellerMaterial, 0.16);
     [-0.9, 0, 0.9].forEach((x) => {
       const propeller = new THREE.Mesh(
         new THREE.ConeGeometry(0.25, 0.85, 4),
@@ -345,6 +381,18 @@ export class TitanicShip {
     this.buildDeckZones();
   }
 
+  registerStructureMaterial(material, ghostOpacity) {
+    material.userData.shipGhost = {
+      color: material.color?.clone() || null,
+      opacity: material.opacity,
+      transparent: material.transparent,
+      depthWrite: material.depthWrite,
+      vertexColors: material.vertexColors,
+      ghostOpacity,
+    };
+    this.structureMaterials.push(material);
+  }
+
   buildDeckZones() {
     DECK_ZONES.forEach((zone) => {
       const material = new THREE.MeshStandardMaterial({
@@ -356,6 +404,7 @@ export class TitanicShip {
         transparent: true,
         opacity: 0.82,
         side: THREE.DoubleSide,
+        toneMapped: false,
       });
       this.deckMaterials.set(zone.code, material);
 
@@ -377,6 +426,29 @@ export class TitanicShip {
       topBand.userData.deckCode = zone.code;
       group.add(topBand);
       this.deckHitMeshes.push(topBand);
+
+      const outline = new THREE.LineSegments(
+        new THREE.EdgesGeometry(
+          new THREE.BoxGeometry(
+            zone.width * 1.88,
+            0.055,
+            zone.length * 1.015,
+          ),
+        ),
+        new THREE.LineBasicMaterial({
+          color: zone.color,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          depthTest: false,
+          toneMapped: false,
+        }),
+      );
+      outline.position.set(0, zone.y + 0.12, zone.z);
+      outline.renderOrder = 30;
+      outline.visible = false;
+      group.add(outline);
+      this.deckOutlines.set(zone.code, outline);
 
       this.deckGroups.set(zone.code, group);
       this.ship.add(group);
@@ -462,6 +534,20 @@ export class TitanicShip {
     );
   }
 
+  bindVisibility() {
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    if (typeof IntersectionObserver !== "function") return;
+    this.intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        this.isInView = entry ? entry.isIntersecting : true;
+        this.syncRenderingActivity();
+      },
+      { threshold: 0.01 },
+    );
+    this.intersectionObserver.observe(this.container);
+  }
+
   deckAtEvent(event) {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -508,9 +594,15 @@ export class TitanicShip {
     this.windowLights.forEach((light) => {
       light.material.color.set(enabled ? COLORS.window : 0x4b3b30);
       light.material.opacity = enabled ? 1 : 0.82;
+      const ghost = light.material.userData.shipGhost;
+      if (ghost) {
+        ghost.color?.copy(light.material.color);
+        ghost.opacity = light.material.opacity;
+      }
     });
     if (this.stars) this.stars.material.opacity = enabled ? 0.8 : 0.23;
     this.water.material.color.set(enabled ? 0x0b2836 : COLORS.water);
+    this.applyDeckFocus(Boolean(this.selectedDeck));
   }
 
   setDeckData(deckData, selectedDeck = null) {
@@ -520,27 +612,108 @@ export class TitanicShip {
 
   selectDeck(deckCode) {
     this.selectedDeck = deckCode || null;
+    const focused = Boolean(this.selectedDeck);
     DECK_ZONES.forEach((zone) => {
       const material = this.deckMaterials.get(zone.code);
       if (!material) return;
       const hasData = this.deckData?.has(zone.code);
       const active = !this.selectedDeck || this.selectedDeck === zone.code;
-      material.color.set(hasData ? zone.color : 0x8a8178);
-      material.emissive.set(hasData ? zone.color : 0x8a8178);
-      material.opacity = hasData ? (active ? 0.96 : 0.26) : 0.12;
-      material.emissiveIntensity = active ? 0.22 : 0.04;
+      const emphasized = focused && active;
+      material.color.set(
+        hasData ? (active ? zone.color : 0xc5c3c9) : 0x8a8178,
+      );
+      material.emissive.set(
+        hasData ? (active ? zone.color : 0x17191d) : 0x8a8178,
+      );
+      material.transparent = !emphasized;
+      let deckOpacity = 0.025;
+      if (emphasized) deckOpacity = 1;
+      else if (active) deckOpacity = hasData ? 0.92 : 0.08;
+      else if (hasData) deckOpacity = 0.16;
+      material.opacity = deckOpacity;
+      material.depthWrite = active;
+      material.depthTest = active;
+      material.emissiveIntensity = emphasized ? 0.92 : active ? 0.12 : 0;
+      material.needsUpdate = true;
+      this.deckGroups
+        .get(zone.code)
+        ?.children.forEach((child) => {
+          if (child === this.deckOutlines.get(zone.code)) return;
+          child.renderOrder = emphasized ? 20 : active ? 10 : 1;
+        });
+      const outline = this.deckOutlines.get(zone.code);
+      if (outline) {
+        outline.visible = emphasized;
+        outline.material.opacity = emphasized ? 0.94 : 0;
+        outline.renderOrder = 30;
+      }
     });
+    this.applyDeckFocus(focused);
+  }
+
+  applyDeckFocus(focused) {
+    this.structureMaterials.forEach((material) => {
+      const ghost = material.userData.shipGhost;
+      if (!ghost) return;
+      if (focused) {
+        material.transparent = true;
+        material.opacity = ghost.opacity
+          ? Math.min(ghost.opacity, ghost.ghostOpacity)
+          : ghost.ghostOpacity;
+        material.depthWrite = false;
+        material.color?.set(0xb6bac0);
+        material.vertexColors = false;
+      } else {
+        material.transparent = ghost.transparent;
+        material.opacity = ghost.opacity;
+        material.depthWrite = ghost.depthWrite;
+        if (ghost.color) material.color?.copy(ghost.color);
+        material.vertexColors = ghost.vertexColors;
+      }
+      material.needsUpdate = true;
+    });
+    if (this.hullOutline) this.hullOutline.visible = focused;
   }
 
   resize() {
     const width = Math.max(this.container.clientWidth, 1);
     const height = Math.max(this.container.clientHeight, 1);
-    this.camera.aspect = width / height;
+    const aspect = width / height;
+    if (aspect < 1.25) {
+      this.targetCameraState.radius = Math.max(
+        this.targetCameraState.radius,
+        52,
+      );
+    }
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
   }
 
+  syncRenderingActivity = () => {
+    if (this.isDestroyed) return;
+    const shouldAnimate =
+      this.isInView && document.visibilityState !== "hidden";
+    this.container.dataset.rendering = shouldAnimate ? "active" : "paused";
+    if (shouldAnimate) {
+      if (this.animationFrame === null) {
+        this.clock.start();
+        this.animate();
+      }
+      return;
+    }
+    this.stopAnimation();
+    this.clock.stop();
+  };
+
+  stopAnimation() {
+    if (this.animationFrame === null) return;
+    cancelAnimationFrame(this.animationFrame);
+    this.animationFrame = null;
+  }
+
   animate = () => {
+    if (this.isDestroyed) return;
     this.animationFrame = requestAnimationFrame(this.animate);
     const delta = Math.min(this.clock.getDelta(), 0.05);
     const now = performance.now();
@@ -559,13 +732,13 @@ export class TitanicShip {
     this.cameraState.radius +=
       (this.targetCameraState.radius - this.cameraState.radius) * 0.06;
 
-    const spherical = new THREE.Spherical(
+    this.cameraSpherical.set(
       this.cameraState.radius,
       this.cameraState.phi,
       this.cameraState.theta,
     );
-    const position = new THREE.Vector3().setFromSpherical(spherical);
-    this.camera.position.copy(position);
+    this.cameraOffset.setFromSpherical(this.cameraSpherical);
+    this.camera.position.copy(this.cameraOffset);
     this.camera.position.y += 0.8;
     this.camera.lookAt(0, 1.5, 0);
 
@@ -577,7 +750,7 @@ export class TitanicShip {
       const material = this.deckMaterials.get(this.selectedDeck);
       if (material) {
         material.emissiveIntensity =
-          0.24 + Math.sin(now * 0.004) * 0.08;
+          0.92 + Math.sin(now * 0.004) * 0.08;
       }
     }
 
@@ -585,7 +758,13 @@ export class TitanicShip {
   };
 
   destroy() {
-    cancelAnimationFrame(this.animationFrame);
+    this.isDestroyed = true;
+    this.stopAnimation();
+    document.removeEventListener(
+      "visibilitychange",
+      this.handleVisibilityChange,
+    );
+    this.intersectionObserver?.disconnect();
     this.resizeObserver?.disconnect();
     this.renderer.dispose();
     this.container.innerHTML = "";
