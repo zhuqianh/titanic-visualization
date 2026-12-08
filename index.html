@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="泰坦尼克号乘客生还结构数据可视化档案"
+    />
+    <title>Titanic · Who Will Survive?</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="./assets/fonts/inter-600.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/inter-400.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./css/editorial.css" />
+    <link rel="stylesheet" href="./css/design-system.css" />
+    <link rel="stylesheet" href="./css/data-color.css" />
+    <link rel="stylesheet" href="./css/voyage-edition.css" />
+    <script src="./assets/vendor/lucide.min.js" defer></script>
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#spreadTrack">跳至主要内容</a>
+    <svg class="paper-symbols" aria-hidden="true" focusable="false">
+      <symbol id="ledgerShip" viewBox="0 0 260 92">
+        <path d="M17 58h226l-19 18H53L17 58Z" fill="currentColor" />
+        <path d="M48 44h164l-8 14H55l-7-14Z" fill="currentColor" opacity=".92" />
+        <path d="M61 29h28v15H61V29Zm42 0h28v15h-28V29Zm42 0h28v15h-28V29Z" fill="currentColor" opacity=".82" />
+        <path d="M206 45l31 13-27 4 5-9-9-8Z" fill="currentColor" opacity=".75" />
+        <path d="M4 82c28-8 48 8 76 0s48 8 76 0 48 8 96-2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" opacity=".38" />
+      </symbol>
+    </svg>
+    <div class="paper-atmosphere" id="paperAtmosphere" aria-hidden="true"></div>
+
+    <div class="reader-shell">
+      <header class="masthead">
+        <div class="masthead-dateline">
+          <span>VOL. XLI</span>
+          <span>NORTH ATLANTIC EDITION</span>
+          <span>15 APR 1912</span>
+        </div>
+        <a class="wordmark" href="#top" aria-label="泰坦尼克号乘客生还拟真档案">
+          <span class="wordmark-en">The Titanic Ledger</span>
+          <span class="wordmark-cn">冰海生还</span>
+        </a>
+        <div class="masthead-actions">
+          <span class="spread-status" aria-live="polite">
+            <span id="spreadCurrent">01</span>
+            <i>/</i>
+            <span id="spreadTotal">08</span>
+          </span>
+          <button
+            type="button"
+            class="icon-button"
+            id="autoPlayToggle"
+            aria-label="自动播放"
+            aria-pressed="false"
+            data-tooltip="自动播放 (P)"
+          >
+            <i data-lucide="play" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="icon-button"
+            id="fullScreenToggle"
+            aria-label="全屏"
+            data-tooltip="全屏 (F)"
+          >
+            <i data-lucide="maximize" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="icon-button" id="prevSpread" aria-label="上一章节">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="icon-button" id="nextSpread" aria-label="下一章节">
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <nav class="story-nav" aria-label="报纸章节">
+        <button type="button" class="is-current" data-spread-target="overview">
+          <span>01</span> 头版
+        </button>
+        <button type="button" data-spread-target="survival-structure">
+          <span>02</span> 生还结构
+        </button>
+        <button type="button" data-spread-target="demographics">
+          <span>03</span> 人群
+        </button>
+        <button type="button" data-spread-target="voyage">
+          <span>04</span> 航程
+        </button>
+        <button type="button" data-spread-target="vessel">
+          <span>05</span> 船体
+        </button>
+        <button type="button" data-spread-target="evacuation">
+          <span>06</span> 撤离
+        </button>
+        <button type="button" data-spread-target="flow">
+          <span>07</span> 结构
+        </button>
+        <button type="button" data-spread-target="data-notes">
+          <span>08</span> 档案
+        </button>
+      </nav>
+
+      <main class="spread-track" id="spreadTrack">
+        <section
+          class="spread spread-overview"
+          id="overview"
+          data-spread-label="头版"
+        >
+          <div class="poster-content">
+            <div class="cover-copy">
+              <h1 class="poster-title">
+                <span class="poster-title-primary">TITANIC</span>
+                <span class="poster-title-secondary">The last voyage</span>
+              </h1>
+              <p class="cover-subtitle-cn">冰海生还档案</p>
+            </div>
+            <div class="cover-visual" aria-hidden="true">
+              <figure class="cover-photo">
+                <img
+                  src="./assets/images/titanic-1912-web.jpg"
+                  alt="停泊中的泰坦尼克号历史照片"
+                  width="960"
+                  height="640"
+                  fetchpriority="high"
+                />
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="spread spread-survival"
+          id="survival-structure"
+          data-spread-label="生还结构"
+        >
+          <div class="spread-content">
+            <header class="chapter-heading">
+              <span class="chapter-number">02</span>
+              <div>
+                <p class="folio-line">CLASS AND SEX</p>
+                <h2>Who's On Board</h2>
+              </div>
+              <p>
+              </p>
+            </header>
+
+            <aside class="filter-shell chapter-filter-shell" id="chapterFilters" aria-label="样本筛选器">
+              <div class="filter-heading">
+                <span class="kicker">QUERY THE LEDGER</span>
+                <p id="filterCount" aria-live="polite">当前样本 — / —</p>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">性别</span>
+                <div class="segmented" data-filter="sex">
+                  <button type="button" class="is-active" data-value="all">全部</button>
+                  <button type="button" data-value="female">女性</button>
+                  <button type="button" data-value="male">男性</button>
+                </div>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">舱等</span>
+                <div class="segmented" data-filter="pclass">
+                  <button type="button" class="is-active" data-value="all">全部</button>
+                  <button type="button" data-value="1">头等</button>
+                  <button type="button" data-value="2">二等</button>
+                  <button type="button" data-value="3">三等</button>
+                </div>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">年龄</span>
+                <div class="segmented" data-filter="ageBand">
+                  <button type="button" class="is-active" data-value="all">全部</button>
+                  <button type="button" data-value="Child">儿童</button>
+                  <button type="button" data-value="Teen">少年</button>
+                  <button type="button" data-value="Adult">成人</button>
+                  <button type="button" data-value="Senior">长者</button>
+                </div>
+              </div>
+              <label class="select-field">
+                <span class="filter-label">登船港</span>
+                <select id="embarkedFilter">
+                  <option value="all">全部港口</option>
+                  <option value="0">Southampton</option>
+                  <option value="1">Cherbourg</option>
+                  <option value="2">Queenstown</option>
+                </select>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </label>
+              <button type="button" class="text-button" id="resetFilters">
+                <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                重置筛选
+              </button>
+            </aside>
+
+            <div class="kpi-grid editorial-kpis" id="kpiGrid" aria-live="polite"></div>
+
+            <div class="survival-grid">
+              <article class="editorial-panel">
+                <header class="panel-heading">
+                  <div>
+                    <p class="kicker">CLASS × SEX</p>
+                    <h3>由身份叠加决定的生还率指标</h3>
+                  </div>
+                  <div class="legend">
+                    <span><i class="legend-dot female"></i>女性</span>
+                    <span><i class="legend-dot male"></i>男性</span>
+                  </div>
+                </header>
+                <div class="chart-frame chart-frame-tall">
+                  <svg id="classSexChart" role="img" aria-label="不同舱等与性别组合的生还率"></svg>
+                </div>
+                <p class="insight-line" id="classInsight"></p>
+              </article>
+
+              <aside class="editorial-panel editorial-aside">
+                <p class="kicker">EDITOR'S NOTE</p>
+                <h2>Which Port</h2>
+                <p>
+                  事实上，不同登船港口之间的生还率差异较小。
+                  港口承担地理叙事，却不足以解释阶层差异。
+                </p>
+                <dl class="margin-facts">
+                  <div><dt>总体生还</dt><dd>—</dd></div>
+                  <div><dt>头等 / 三等</dt><dd>—</dd></div>
+                  <div><dt>年龄缺失</dt><dd>—</dd></div>
+                </dl>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="spread spread-demographics"
+          id="demographics"
+          data-spread-label="人群"
+        >
+          <div class="spread-content">
+            <header class="chapter-heading">
+              <span class="chapter-number">03</span>
+              <div>
+                <p class="folio-line">WHO WAS ABOARD</p>
+                <h2>Who You Are</h2>
+              </div>
+              <p>
+                年龄、票价与同行规模补充了性别与舱位标签之外的人群纹理。
+                其中票价右偏明显，年龄缺失数据保留为未知。
+              </p>
+            </header>
+
+            <div class="demographic-rich-layout">
+              <article class="editorial-panel age-ridge-panel">
+                <header class="panel-heading">
+                  <div>
+                    <p class="kicker">AGE RIDGE</p>
+                    <h3>年龄差异叙事</h3>
+                  </div>
+                  <div class="flow-readout" aria-live="polite">
+                    <strong id="ageRidgeTitle">Known ages</strong>
+                    <span id="ageRidgeBody"></span>
+                  </div>
+                </header>
+                <div class="chart-frame demographic-ridge-frame">
+                  <svg
+                    id="editorialAgeRidge"
+                    role="img"
+                    aria-label="按性别与生还结果拆分的年龄脊线图"
+                  >
+                    <desc id="ageRidgeDesc"></desc>
+                  </svg>
+                </div>
+              </article>
+
+              <aside class="demographic-side">
+                <article class="editorial-panel family-rich-panel">
+                  <header class="panel-heading">
+                    <div>
+                      <p class="kicker">FAMILY SIZE</p>
+                      <h3>同行规模叙事</h3>
+                    </div>
+                    <span class="panel-stat" id="familyAverage">—</span>
+                  </header>
+                  <div class="chart-frame family-strip-frame">
+                    <svg
+                      id="editorialFamilyStrip"
+                      role="img"
+                      aria-label="家庭规模与生还率点图"
+                    >
+                      <desc id="familyStripDesc"></desc>
+                    </svg>
+                  </div>
+                </article>
+
+                <article class="editorial-panel fare-panel">
+                  <header class="panel-heading">
+                    <div>
+                      <p class="kicker">FARE × AGE</p>
+                      <h3>票价与年龄的分布切片</h3>
+                    </div>
+                    <span class="panel-note">对数票价刻度</span>
+                  </header>
+                  <div class="chart-frame chart-frame-scatter">
+                    <svg id="fareChart" role="img" aria-label="年龄与票价的生还散点图"></svg>
+                  </div>
+                  <p class="insight-line" id="fareInsight"></p>
+                </article>
+              </aside>
+            </div>
+
+            <footer class="spread-footer-note">
+              <span>FIG. 02</span>
+              <p>因收入、社会阶层与舱等高度重合，不重复计数为独立解释变量。</p>
+            </footer>
+          </div>
+        </section>
+
+        <section
+          class="spread spread-voyage"
+          id="voyage"
+          data-spread-label="航程"
+        >
+          <div class="spread-content">
+            <header class="chapter-heading chapter-heading-dark">
+              <span class="chapter-number">04</span>
+              <div>
+                <p class="folio-line">SOUTHAMPTON TO NEW YORK</p>
+                <h2>The Voyage</h2>
+              </div>
+              <p>
+                航程图保留全量登船基线。
+                点击港口、卡片或下拉框，将同一个登船港条件带入其余分析图表。
+              </p>
+            </header>
+            <div class="voyage-layout">
+              <div class="voyage-map-wrap">
+                <div class="map-toolbar">
+                  <span><i data-lucide="navigation-2" aria-hidden="true"></i> 北大西洋航线</span>
+                  <span>10 APR 1912 - 15 APR 1912</span>
+                </div>
+                <svg
+                  id="voyageMap"
+                  viewBox="0 0 1000 430"
+                  role="img"
+                  aria-label="从南安普顿经瑟堡、皇后镇到纽约的航线图"
+                ></svg>
+                <div class="map-legend">
+                  <span><i class="map-dot"></i>登船港</span>
+                  <span><i class="map-line"></i>航线</span>
+                  <span>全量基线</span>
+                </div>
+              </div>
+              <div class="port-panel" id="portPanel" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="spread spread-vessel" id="vessel" data-spread-label="船体">
+          <div class="spread-content">
+            <header class="chapter-heading">
+              <span class="chapter-number">05</span>
+              <div>
+                <p class="folio-line">A FLOATING CITY</p>
+                <h2>The Cabin</h2>
+              </div>
+              <p>
+                完整船体按 A–G 甲板划分颜色，与下方生还率条形图一一对应。
+                可点击船体色带或甲板标签查看数值。
+              </p>
+            </header>
+
+            <div class="ship-stage">
+              <div class="ship-canvas-wrap">
+                <div id="shipScene" aria-label="可旋转的泰坦尼克号三维船体示意"></div>
+                <div class="ship-fallback" id="shipFallback" hidden>
+                  <div class="ship-fallback-heading">
+                    <span>WEBGL FALLBACK · DECK SECTION</span>
+                    <strong>甲板级样本剖面</strong>
+                  </div>
+                  <ol class="ship-fallback-decks" id="shipFallbackDecks"></ol>
+                  <p class="ship-fallback-note">
+                    甲板顺序、样本数与生还率与全站图表一致
+                  </p>
+                </div>
+                <div class="ship-overlay ship-overlay-top">
+                  <span>RMS TITANIC</span>
+                  <span>269.1 M · 46,328 GT</span>
+                </div>
+                <div class="ship-focus-badge" id="shipFocusBadge"></div>
+              </div>
+              <aside class="ship-controls">
+                <p class="kicker">VESSEL PROFILE</p>
+                <h3></h3>
+                <p>转动船身或点击色带，比较不同甲板的位置与生还率。</p>
+                <div class="deck-zone-legend" id="deckZoneLegend"></div>
+                <div class="deck-readout" id="deckReadout" aria-live="polite"></div>
+                <div class="deck-detail-panel" id="deckDetailPanel" aria-live="polite"></div>
+                <div class="segmented segmented-dark" id="shipViewControls">
+                  <button type="button" class="is-active" data-view="profile">侧视</button>
+                  <button type="button" data-view="bow">船艏</button>
+                  <button type="button" data-view="top">俯视</button>
+                </div>
+                <label class="switch-row">
+                  <span><i data-lucide="moon-star" aria-hidden="true"></i>夜航照明</span>
+                  <input type="checkbox" id="nightToggle" />
+                  <span class="switch" aria-hidden="false"></span>
+                </label>
+              </aside>
+            </div>
+
+            <div class="deck-analysis">
+              <div class="deck-copy">
+                <p class="kicker">SHIP DECK</p>
+                <h3>甲板生还率</h3>
+                <p id="deckInsight"></p>
+              </div>
+              <div class="chart-frame chart-frame-deck">
+                <svg
+                  id="shipDeckChart"
+                  role="img"
+                  aria-label="A 至 G 甲板生还率，与三维船体色带对应"
+                ></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="spread spread-evacuation"
+          id="evacuation"
+          data-spread-label="撤离"
+        >
+          <div class="spread-content">
+            <header class="chapter-heading">
+              <span class="chapter-number">06</span>
+              <div>
+                <p class="folio-line">THE LAST TWO HOURS</p>
+                <h2>After Warning Sign</h2>
+              </div>
+              <p>
+                救生艇、撤离完成和生存概率分数与结果高度关联。
+              </p>
+            </header>
+
+            <div class="evacuation-rich-layout">
+              <aside class="evacuation-side">
+                <article class="evacuation-feature">
+                  <span class="feature-label">LIFEBOAT SEAT</span>
+                  <div class="feature-number" id="lifeboatRate">—</div>
+                  <p>获得救生艇席位的乘客生还率</p>
+                  <p class="feature-note" id="lifeboatInsight"></p>
+                </article>
+                <article class="editorial-panel panel-emphasis">
+                  <p class="kicker">SURVIVAL SCORE</p>
+                  <h3>概率分数分布</h3>
+                  <p>本字段为结果字段，不是船上可观测的先验条件</p>
+                  <div class="score-scale">
+                    <span>0.00</span><i></i><span>1.00</span>
+                  </div>
+                  <div class="score-summary" id="scoreSummary"></div>
+                </article>
+              </aside>
+
+              <article class="editorial-panel evacuation-flow-panel">
+                <header class="panel-heading">
+                  <div>
+                    <p class="kicker">SEX → CLASS → OUTCOME</p>
+                    <h3>身份如何流向结果</h3>
+                  </div>
+                  <div class="flow-readout" aria-live="polite">
+                    <strong id="evacuationSankeyTitle">All intersections</strong>
+                    <span id="evacuationSankeyBody"></span>
+                  </div>
+                </header>
+                <div class="chart-frame evacuation-flow-frame">
+                  <svg
+                    id="evacuationSankeyChart"
+                    role="img"
+                    aria-label="性别、舱等与生还结果的桑基流向图"
+                  >
+                    <desc id="evacuationSankeyDesc"></desc>
+                  </svg>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="spread spread-flow"
+          id="flow"
+          data-spread-label="结构"
+        >
+          <div class="spread-content">
+            <header class="chapter-heading">
+              <span class="chapter-number">07</span>
+              <div>
+                <p class="folio-line">AGE × FARE</p>
+                <h2>年龄与票价的交叉面</h2>
+              </div>
+              <p>
+                年龄与票价并非彼此独立。横向看年龄层，纵向看票价带，
+                寻找生还机会如何在两张连续尺度之间分布。
+              </p>
+            </header>
+
+            <div class="flow-layout">
+              <article class="editorial-panel flow-panel flow-mosaic-panel">
+                <header class="panel-heading">
+                  <div>
+                    <p class="kicker">AGE × FARE</p>
+                    <h3>年龄与票价的密度切片</h3>
+                  </div>
+                  <div class="flow-readout" aria-live="polite">
+                    <strong id="flowMosaicTitle">当前筛选</strong>
+                    <span id="flowMosaicBody"></span>
+                  </div>
+                </header>
+                <div class="chart-frame flow-chart-frame">
+                  <svg
+                    id="editorialMosaicChart"
+                    role="img"
+                    aria-label="年龄、票价与生还结果的密度矩阵"
+                  >
+                    <desc id="flowMosaicDesc"></desc>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="editorial-panel flow-panel flow-sankey-panel">
+                <header class="panel-heading">
+                  <div>
+                    <p class="kicker">DECK × CLASS</p>
+                    <h3>甲板与舱等的叠合</h3>
+                  </div>
+                  <div class="flow-readout" aria-live="polite">
+                    <strong id="flowDeckTitle">当前筛选</strong>
+                    <span id="flowDeckBody"></span>
+                  </div>
+                </header>
+                <div class="chart-frame flow-chart-frame">
+                  <svg
+                    id="editorialDeckHeatmapChart"
+                    role="img"
+                    aria-label="甲板与舱等的生还率热力矩阵"
+                  >
+                    <desc id="flowDeckDesc"></desc>
+                  </svg>
+                </div>
+              </article>
+            </div>
+
+            <footer class="spread-footer-note">
+              <span>FIG. 07</span>
+              <p>点击年龄与票价单元格，或甲板交叉单元格；再次点击取消选择。</p>
+            </footer>
+          </div>
+        </section>
+
+        <section
+          class="spread spread-data"
+          id="data-notes"
+          data-spread-label="档案"
+        >
+          <div class="spread-content">
+            <header class="chapter-heading">
+              <span class="chapter-number">08</span>
+              <div>
+                <p class="folio-line">YOUR PASSAGE</p>
+                <h2>你会是谁</h2>
+              </div>
+              <p>
+                选择性别、舱等、年龄段与登船港，生成一张属于你的泰坦尼克号
+                登船证，并查看对应样本在数据中的位置。
+              </p>
+            </header>
+
+            <aside class="archive-method-brief" aria-labelledby="archiveMethodTitle">
+              <div class="archive-method-heading">
+                <p class="kicker">METHOD &amp; LIMITS</p>
+                <h3 id="archiveMethodTitle">读这份档案之前</h3>
+              </div>
+              <ol>
+                <li>生还率等于当前筛选样本中的生还人数除以样本人数。</li>
+                <li>年龄缺失保留为未知，不当作 0 岁处理。</li>
+                <li>救生艇、撤离完成、救援时间与概率分数属于结果泄漏字段，不作因果解释。</li>
+                <li>这是合成样本，不是官方乘客名册，也不代表历史总体。</li>
+              </ol>
+              <a class="download-link" href="./data/processed/dashboard_data.json" download>
+                <i data-lucide="download" aria-hidden="true"></i>
+                下载精简分析数据
+              </a>
+            </aside>
+
+            <div class="role-experience" id="roleExperience">
+              <aside class="boarding-selector">
+                <p class="kicker">BOARDING DESK</p>
+                <h3>选择你的登船身份</h3>
+                <div class="role-field">
+                  <span>性别</span>
+                  <div class="segmented" data-role-field="sex">
+                    <button type="button" class="is-active" data-value="0">女性</button>
+                    <button type="button" data-value="1">男性</button>
+                  </div>
+                </div>
+                <div class="role-field">
+                  <span>舱等</span>
+                  <div class="segmented" data-role-field="pclass">
+                    <button type="button" class="is-active" data-value="1">头等</button>
+                    <button type="button" data-value="2">二等</button>
+                    <button type="button" data-value="3">三等</button>
+                  </div>
+                </div>
+                <div class="role-field">
+                  <span>年龄段</span>
+                  <div class="segmented" data-role-field="ageBand">
+                    <button type="button" data-value="Child">儿童</button>
+                    <button type="button" data-value="Teen">少年</button>
+                    <button type="button" class="is-active" data-value="Adult">成人</button>
+                    <button type="button" data-value="Senior">长者</button>
+                  </div>
+                </div>
+                <label class="role-select">
+                  <span>登船港</span>
+                  <select id="roleEmbarked">
+                    <option value="0">Southampton</option>
+                    <option value="1">Cherbourg</option>
+                    <option value="2">Queenstown</option>
+                  </select>
+                </label>
+                <button type="button" class="role-draw" id="drawRole">
+                  <i data-lucide="ticket" aria-hidden="true"></i>
+                  生成我的登船证
+                </button>
+              </aside>
+
+              <article class="boarding-pass" id="rolePass" aria-live="polite">
+                <header class="boarding-pass-head">
+                  <span>WHITE STAR LINE</span>
+                  <strong>BOARDING PASS</strong>
+                  <small>RMS TITANIC · 1912</small>
+                </header>
+                <div class="boarding-pass-identity" id="rolePassIdentity">
+                  <p>选择左侧身份后生成登船证</p>
+                </div>
+                <footer class="boarding-pass-foot">
+                  <span>SYNTHETIC SAMPLE</span>
+                  <span>NOT AN OFFICIAL MANIFEST</span>
+                </footer>
+              </article>
+            </div>
+
+            <section class="role-analysis-panel" aria-labelledby="roleAnalysisTitle">
+              <header class="role-analysis-panel-heading">
+                <p class="kicker">MATCHED PASSENGER SAMPLE</p>
+                <h3 id="roleAnalysisTitle">当前身份的分析背景</h3>
+              </header>
+              <div class="role-analysis" id="roleAnalysis" aria-live="polite">
+                <p>身份生成后，这里将呈现与你条件匹配的样本位置与生还背景。</p>
+              </div>
+            </section>
+
+            <details class="archive-details">
+              <summary>查看当前筛选下的分组摘要</summary>
+              <article class="ledger-table-panel">
+                <header class="panel-heading">
+                  <div>
+                    <p class="kicker">GROUPED LEDGER</p>
+                    <h3>当前筛选下的分组摘要</h3>
+                  </div>
+                  <span class="panel-note">按生还率排序</span>
+                </header>
+                <div class="ledger-table-wrap" id="summaryTable"></div>
+              </article>
+            </details>
+          </div>
+        </section>
+      </main>
+
+      <nav
+        class="voyage-timeline"
+        id="voyageTimeline"
+        aria-label="贯穿航程的章节导航"
+        style="--route-progress: 0.08"
+      >
+        <div class="route-caption">
+          <span>The North Atlantic passage</span>
+          <strong id="routeCurrentLabel">头版</strong>
+        </div>
+        <svg class="route-map" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            class="route-line"
+            pathLength="1"
+            d="M 8 36 C 108 10 182 60 286 37 S 436 10 552 36 S 704 62 820 34 S 936 12 992 31"
+          />
+          <path
+            class="route-progress"
+            id="routeProgressPath"
+            pathLength="1"
+            d="M 8 36 C 108 10 182 60 286 37 S 436 10 552 36 S 704 62 820 34 S 936 12 992 31"
+          />
+        </svg>
+        <button class="route-stop" style="--stop: 2%" type="button" data-spread-target="overview" aria-label="头版">
+          <span>01</span>
+        </button>
+        <button class="route-stop" style="--stop: 17%" type="button" data-spread-target="survival-structure" aria-label="生还结构">
+          <span>02</span>
+        </button>
+        <button class="route-stop" style="--stop: 34%" type="button" data-spread-target="demographics" aria-label="人群">
+          <span>03</span>
+        </button>
+        <button class="route-stop" style="--stop: 51%" type="button" data-spread-target="voyage" aria-label="航程">
+          <span>04</span>
+        </button>
+        <button class="route-stop" style="--stop: 67%" type="button" data-spread-target="vessel" aria-label="船体">
+          <span>05</span>
+        </button>
+        <button class="route-stop" style="--stop: 83%" type="button" data-spread-target="evacuation" aria-label="撤离">
+          <span>06</span>
+        </button>
+        <button class="route-stop" style="--stop: 91%" type="button" data-spread-target="flow" aria-label="结构">
+          <span>07</span>
+        </button>
+        <button class="route-stop" style="--stop: 98%" type="button" data-spread-target="data-notes" aria-label="档案">
+          <span>08</span>
+        </button>
+        <button class="route-ship" id="routeShip" type="button" aria-label="前往下一版">
+          <svg viewBox="0 0 260 92" aria-hidden="true">
+            <use href="#ledgerShip"></use>
+          </svg>
+        </button>
+      </nav>
+
+      <footer class="reader-footer">
+        <span id="footerSpreadLabel">01 / 头版</span>
+        <div class="spread-progress" aria-hidden="true">
+          <i id="spreadProgressBar"></i>
+        </div>
+        <span class="footer-help">← → · PAGEUP/PAGEDOWN · P 自动播放 · F 全屏</span>
+      </footer>
+    </div>
+
+    <div class="chart-tooltip" id="chartTooltip" role="tooltip" hidden></div>
+    <div class="loading-screen" id="loadingScreen" aria-live="polite">
+      <div class="loading-voyage">
+        <div class="loading-heading">
+          <span class="loading-mark">THE TITANIC LEDGER</span>
+          <p>正在编排北大西洋航程</p>
+        </div>
+        <div class="loading-route" aria-hidden="true">
+          <svg viewBox="0 0 560 90" preserveAspectRatio="none">
+            <path d="M 4 54 C 84 18 138 82 218 48 S 356 16 432 48 S 520 70 556 34" />
+          </svg>
+          <svg class="loading-ship" viewBox="0 0 260 92">
+            <use href="#ledgerShip"></use>
+          </svg>
+        </div>
+        <div class="loading-bar" aria-hidden="true"><i></i></div>
+        <span class="loading-caption">COMPILING PASSENGER RECORDS · 1912</span>
+      </div>
+    </div>
+  </body>
+</html>

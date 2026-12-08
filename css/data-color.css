@@ -1,0 +1,1151 @@
+/*
+ * Final visualization layer.
+ *
+ * The earlier editorial styles provide the horizontal reader. This layer turns
+ * each chapter into an instrument panel with visible, color-coded data.
+ */
+
+:root {
+  --data-rose: #f3a3d2;
+  --data-rose-deep: #c94e93;
+  --data-violet: #c094e4;
+  --data-violet-deep: #7d58a1;
+  --data-peach: #ffb760;
+  --data-peach-deep: #d97724;
+  --data-mint: #74cdb2;
+  --data-mint-deep: #218b70;
+  --data-sky: #78aee0;
+  --data-sky-deep: #327ab7;
+  --data-green: #55b98c;
+  --data-plum: #8768aa;
+  --data-ink: #25242b;
+  --panel-rose: #fff1f8;
+  --panel-peach: #fff3e4;
+  --panel-mint: #eafaf5;
+  --panel-sky: #edf6fd;
+}
+
+body {
+  color: var(--data-ink);
+}
+
+.spread {
+  overflow: hidden;
+}
+
+.spread-content {
+  gap: 14px;
+  padding: 24px 28px 20px;
+}
+
+.chapter-heading {
+  grid-template-columns: 52px minmax(260px, 1fr) minmax(280px, 0.72fr);
+  gap: 18px;
+  min-height: 76px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(37, 36, 43, 0.14);
+}
+
+.chapter-number {
+  width: 42px;
+  height: 28px;
+  color: var(--data-violet-deep);
+  background: var(--panel-rose);
+  font-size: 11px;
+}
+
+.chapter-heading h2 {
+  margin-top: 4px;
+  font-size: clamp(32px, 3.2vw, 44px);
+  line-height: 1.05;
+}
+
+.chapter-heading > p {
+  margin-bottom: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.folio-line,
+.kicker {
+  color: var(--data-violet-deep);
+}
+
+/* Survival: keep filters, KPIs, and the main chart inside one viewport. */
+
+.spread-survival {
+  background: #fffafd;
+}
+
+.spread-survival .spread-content {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 12px;
+  height: 100%;
+  padding: 20px 28px;
+}
+
+.filter-shell.chapter-filter-shell {
+  display: grid;
+  grid-template-columns:
+    minmax(132px, 1.05fr)
+    minmax(145px, 0.98fr)
+    minmax(190px, 1.3fr)
+    minmax(225px, 1.65fr)
+    minmax(142px, 0.9fr)
+    auto;
+  gap: 8px 14px;
+  min-height: 80px;
+  padding: 12px 16px;
+  border: 1px solid rgba(201, 78, 147, 0.18);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.chapter-filter-shell .filter-heading {
+  align-self: center;
+  padding: 0;
+}
+
+.chapter-filter-shell .filter-heading .kicker {
+  font-size: 9px;
+}
+
+.chapter-filter-shell .filter-heading h2 {
+  margin: 3px 0 2px;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.chapter-filter-shell .filter-heading p {
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.chapter-filter-shell .filter-group {
+  gap: 5px;
+}
+
+.chapter-filter-shell .filter-label {
+  color: #746b73;
+  font-size: 9px;
+}
+
+.chapter-filter-shell .segmented {
+  padding: 3px;
+  gap: 2px;
+  background: #f8f3f5;
+}
+
+.chapter-filter-shell .segmented button {
+  min-height: 27px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9999px;
+  font-size: 11px;
+}
+
+.chapter-filter-shell .segmented button:hover,
+.chapter-filter-shell .segmented button:focus-visible {
+  background: var(--panel-rose);
+}
+
+.chapter-filter-shell .segmented button.is-active {
+  color: #ffffff;
+  background: var(--data-ink);
+}
+
+.chapter-filter-shell .select-field {
+  gap: 5px;
+}
+
+.chapter-filter-shell .select-field select {
+  min-height: 34px;
+  padding: 0 30px 0 10px;
+  border-color: rgba(37, 36, 43, 0.12);
+  background: #f8f3f5;
+  font-size: 11px;
+}
+
+.chapter-filter-shell .text-button {
+  align-self: end;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kpi-card {
+  min-height: 92px;
+  padding: 13px 16px;
+  border: 1px solid rgba(37, 36, 43, 0.06);
+  border-radius: 14px;
+}
+
+.kpi-card:nth-child(1) {
+  background: var(--panel-rose);
+}
+
+.kpi-card:nth-child(2) {
+  background: var(--panel-peach);
+}
+
+.kpi-card:nth-child(3) {
+  background: var(--panel-mint);
+}
+
+.kpi-card:nth-child(4) {
+  background: var(--panel-sky);
+}
+
+.kpi-head {
+  font-size: 9px;
+}
+
+.kpi-value,
+.kpi-card:nth-child(1) .kpi-value,
+.kpi-card:nth-child(2) .kpi-value,
+.kpi-card:nth-child(3) .kpi-value,
+.kpi-card:nth-child(4) .kpi-value {
+  margin-top: 3px;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.kpi-value small {
+  font-size: 9px;
+}
+
+.kpi-detail {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.survival-grid {
+  grid-template-columns: minmax(0, 1.8fr) minmax(235px, 0.58fr);
+  gap: 14px;
+  min-height: 226px;
+}
+
+.spread-survival .editorial-panel {
+  padding: 18px;
+  border: 1px solid rgba(37, 36, 43, 0.06);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.spread-survival .editorial-panel:first-child {
+  background:
+    linear-gradient(180deg, rgba(252, 224, 238, 0.44), transparent 44%),
+    #ffffff;
+}
+
+.panel-heading {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+
+.panel-heading h2,
+.panel-heading h3 {
+  font-size: 20px;
+}
+
+.editorial-aside {
+  color: #ffffff;
+  background: var(--data-violet-deep) !important;
+}
+
+.editorial-aside .kicker {
+  color: var(--data-rose);
+}
+
+.editorial-aside h2,
+.editorial-aside p,
+.editorial-aside dt {
+  color: #ffffff;
+}
+
+.editorial-aside p,
+.editorial-aside dt {
+  opacity: 0.74;
+}
+
+.editorial-aside .margin-facts {
+  display: none;
+}
+
+.editorial-aside p {
+  margin-bottom: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.chart-frame {
+  flex: 1 1 auto;
+  min-height: 170px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.chart-frame-tall {
+  height: 120px;
+  min-height: 120px;
+  max-height: 120px;
+}
+
+.chart-frame svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.chart-label {
+  fill: #6d666c;
+  font-size: 9px;
+}
+
+.chart-label-strong,
+.chart-value {
+  font-size: 11px;
+}
+
+.chart-grid-line {
+  stroke: rgba(37, 36, 43, 0.09);
+}
+
+.chart-axis-line {
+  stroke: rgba(37, 36, 43, 0.28);
+}
+
+.insight-line {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Demographics: three clearly differentiated, taller data components. */
+
+.spread-demographics {
+  background: #f8fbfa;
+}
+
+.spread-demographics .spread-content {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 20px 28px;
+}
+
+.demographic-grid {
+  grid-template-columns: minmax(240px, 0.82fr) minmax(400px, 1.4fr) minmax(210px, 0.58fr);
+  gap: 12px;
+  min-height: 328px;
+}
+
+.demographic-grid .editorial-panel {
+  min-height: 328px;
+  padding: 18px;
+  border: 0;
+  border-radius: 16px;
+}
+
+.age-panel {
+  background: var(--panel-mint);
+}
+
+.fare-panel {
+  background: var(--panel-sky);
+}
+
+.family-panel {
+  background: var(--panel-peach);
+}
+
+.demographic-grid .chart-frame {
+  min-height: 214px;
+}
+
+.demographic-grid .chart-key {
+  margin-top: 8px;
+}
+
+.spread-demographics .spread-footer-note {
+  margin-top: 0;
+  padding-top: 9px;
+}
+
+/* Voyage: the route becomes a colorful field, with the three ports beside it. */
+
+.spread-voyage {
+  background: #f1f8fc;
+}
+
+.spread-voyage .spread-content {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px 28px;
+}
+
+.voyage-layout {
+  grid-template-columns: minmax(0, 1.65fr) minmax(250px, 0.68fr);
+  gap: 12px;
+  min-height: 0;
+}
+
+.voyage-map-wrap {
+  height: 100%;
+  min-height: 0;
+  padding: 16px 18px 12px;
+  border: 0;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(120, 174, 224, 0.14), rgba(255, 255, 255, 0.94)),
+    #ffffff;
+}
+
+#voyageMap {
+  width: 100%;
+  height: calc(100% - 56px);
+  min-height: 290px;
+}
+
+.map-toolbar,
+.map-legend {
+  font-size: 9px;
+}
+
+.port-panel {
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.port-card {
+  min-height: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+}
+
+.port-card:nth-child(1) {
+  background: var(--panel-rose);
+}
+
+.port-card:nth-child(2) {
+  background: var(--panel-mint);
+}
+
+.port-card:nth-child(3) {
+  background: var(--panel-peach);
+}
+
+.port-card:nth-child(4) {
+  background: var(--panel-sky);
+}
+
+.port-card h4 {
+  font-size: 17px;
+}
+
+.port-card strong {
+  font-size: 28px;
+}
+
+/* Vessel: full 3D scene and the deck chart share the same viewport. */
+
+.spread-vessel {
+  background: #f7f8fb;
+}
+
+.spread-vessel .spread-content {
+  grid-template-rows: auto minmax(300px, 1fr) auto;
+  gap: 12px;
+  padding: 20px 28px;
+}
+
+.ship-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 252px;
+  min-height: 300px;
+  height: 100%;
+  border: 0;
+  border-radius: 16px;
+}
+
+.ship-canvas-wrap {
+  min-height: 300px;
+  height: 100%;
+}
+
+.ship-focus-badge {
+  position: absolute;
+  top: 34px;
+  left: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(34, 34, 38, 0.78);
+  backdrop-filter: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.ship-focus-badge:empty {
+  display: none;
+}
+
+.ship-focus-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--focus-color, var(--data-violet));
+}
+
+.ship-focus-badge strong {
+  color: var(--focus-color, var(--data-violet));
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ship-controls {
+  gap: 10px;
+  padding: 16px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ship-controls h3 {
+  font-size: 20px;
+}
+
+.ship-controls > p:not(.kicker) {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.deck-zone-legend {
+  gap: 5px;
+}
+
+.deck-zone-chip {
+  min-height: 34px;
+  padding: 4px 5px;
+}
+
+.deck-zone-chip i {
+  height: 20px;
+}
+
+.deck-readout {
+  padding: 9px 10px;
+}
+
+.deck-readout strong {
+  font-size: 20px;
+}
+
+.deck-detail-panel {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.deck-detail-panel:empty {
+  display: none;
+}
+
+.segmented-dark button {
+  min-height: 26px;
+  font-size: 10px;
+}
+
+.deck-analysis {
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 112px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 14px;
+}
+
+.deck-copy h3 {
+  font-size: 18px;
+}
+
+.deck-copy p:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.deck-analysis .chart-frame {
+  height: 86px;
+  max-height: 86px;
+  min-height: 86px;
+  overflow: hidden;
+}
+
+.deck-analysis .chart-frame svg {
+  height: 100%;
+  max-height: 100%;
+}
+
+/* Evacuation and archive use the same data-color language. */
+
+.spread-evacuation {
+  background: #fffaf5;
+}
+
+.spread-evacuation .spread-content,
+.spread-data .spread-content {
+  padding: 20px 28px;
+}
+
+.evacuation-grid {
+  gap: 12px;
+}
+
+.evacuation-grid > article:nth-child(1) {
+  background: var(--data-violet);
+}
+
+.feature-number {
+  font-size: clamp(48px, 4.2vw, 60px);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.evacuation-grid > article:nth-child(2) {
+  border-color: transparent;
+  background: var(--panel-rose);
+}
+
+.evacuation-grid > article:nth-child(3) {
+  border-color: transparent;
+  background: var(--panel-sky);
+}
+
+.evacuation-grid > article:nth-child(4) {
+  background: var(--data-violet-deep);
+}
+
+.spread-data {
+  background: #f8f5f2;
+}
+
+.spread-data .archive-layout {
+  gap: 12px;
+}
+
+.methodology {
+  background: var(--panel-peach);
+}
+
+.ledger-table-panel {
+  background: #ffffff;
+}
+
+.archive-stamp {
+  background: var(--panel-mint);
+}
+
+@media (max-width: 1180px) {
+  .chapter-heading {
+    grid-template-columns: 48px minmax(240px, 1fr) minmax(260px, 0.72fr);
+  }
+
+  .filter-shell.chapter-filter-shell {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .chapter-filter-shell .filter-heading {
+    grid-column: 1 / -1;
+  }
+
+  .survival-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.55fr);
+  }
+
+  .demographic-grid {
+    grid-template-columns: minmax(220px, 0.8fr) minmax(380px, 1.35fr);
+  }
+
+  .family-panel {
+    grid-column: 1 / -1;
+    min-height: 180px !important;
+  }
+
+  .voyage-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(230px, 0.7fr);
+  }
+
+  .port-panel {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-top: 102px;
+  }
+
+  .spread-content,
+  .spread-survival .spread-content,
+  .spread-demographics .spread-content,
+  .spread-voyage .spread-content,
+  .spread-vessel .spread-content,
+  .spread-evacuation .spread-content,
+  .spread-data .spread-content {
+    display: block;
+    height: auto;
+    padding: 22px 16px;
+    overflow: visible;
+  }
+
+  .chapter-heading {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    min-height: 0;
+    gap: 10px;
+  }
+
+  .chapter-heading > p {
+    grid-column: 1 / -1;
+  }
+
+  .chapter-heading h2 {
+    font-size: 34px;
+  }
+
+  .filter-shell.chapter-filter-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+  }
+
+  .chapter-filter-shell .filter-heading {
+    grid-column: auto;
+  }
+
+  .kpi-grid,
+  .survival-grid,
+  .demographic-grid,
+  .voyage-layout,
+  .evacuation-grid,
+  .archive-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-grid,
+  .survival-grid,
+  .demographic-grid,
+  .voyage-layout,
+  .evacuation-grid,
+  .archive-layout,
+  .filter-shell.chapter-filter-shell {
+    margin-top: 16px;
+  }
+
+  .survival-grid .editorial-panel:first-child,
+  .demographic-grid .editorial-panel {
+    min-height: 320px;
+  }
+
+  .chart-frame-tall {
+    height: auto;
+    min-height: 210px;
+    max-height: none;
+  }
+
+  .voyage-map-wrap {
+    min-height: 390px;
+  }
+
+  #voyageMap {
+    height: 310px;
+  }
+
+  .port-panel {
+    overflow: visible;
+  }
+
+  .ship-stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    height: auto;
+    margin-top: 16px;
+  }
+
+  .ship-canvas-wrap {
+    height: 390px;
+  }
+
+  .ship-controls {
+    border-top: 1px solid rgba(37, 36, 43, 0.1);
+    overflow-y: visible;
+  }
+
+  .deck-analysis {
+    display: grid;
+    grid-template-columns: 1fr;
+    height: auto;
+    margin-top: 16px;
+  }
+
+  .deck-analysis .chart-frame {
+    min-height: 190px;
+  }
+
+  .evacuation-grid > article {
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 540px) {
+  .chapter-heading h2 {
+    font-size: 30px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-card {
+    min-height: 96px;
+  }
+
+  .demographic-grid .editorial-panel {
+    min-height: 300px !important;
+  }
+
+  .ship-canvas-wrap {
+    height: 320px;
+  }
+}
+
+/* Agent B modern data-image layer */
+
+:root {
+  --data-sex-female: #ef73bd;
+  --data-sex-male: #4f9ae8;
+  --data-class-1: #ff4b2b;
+  --data-class-2: #9a9286;
+  --data-class-3: #172027;
+  --data-deck-a: #c094e4;
+  --data-deck-b: #f3a3d2;
+  --data-deck-c: #ffb760;
+  --data-deck-d: #74cdb2;
+  --data-deck-e: #78aee0;
+  --data-deck-f: #8768aa;
+  --data-deck-g: #55b98c;
+  --data-survived: #a66bdc;
+  --data-died: #ff9659;
+  --data-text: #172027;
+  --data-muted: #5b5d5a;
+  --data-grid: rgba(23, 32, 39, 0.1);
+  --data-axis: rgba(23, 32, 39, 0.38);
+  --data-plate-bg: #f7f3ea;
+  --data-chart-backing: 247, 243, 234;
+  --data-plate-bg-dark: #0d161b;
+  --data-plate-border: rgba(23, 32, 39, 0.2);
+  --data-plate-shadow: 0 14px 38px rgba(23, 32, 39, 0.1);
+  --data-hover-glow: 0 0 18px rgba(255, 75, 43, 0.26);
+}
+
+:root[data-color-vision="deuteranopia"] {
+  --data-sex-female: #cc79a7;
+  --data-sex-male: #56b4e9;
+  --data-class-1: #0072b2;
+  --data-class-2: #e69f00;
+  --data-class-3: #3b3b3b;
+  --data-survived: #009e73;
+  --data-died: #d55e00;
+}
+
+body .chart-frame,
+body .flow-chart-frame,
+body .demographic-ridge-frame,
+body .family-strip-frame,
+body .evacuation-flow-frame {
+  overflow: hidden;
+  border: 1px solid var(--data-plate-border) !important;
+  border-radius: 12px !important;
+  background-color: var(--data-plate-bg) !important;
+  background-image:
+    linear-gradient(var(--data-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--data-grid) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  box-shadow: var(--data-plate-shadow) !important;
+}
+
+body .chart-frame,
+body .flow-chart-frame,
+body .demographic-ridge-frame,
+body .family-strip-frame,
+body .evacuation-flow-frame,
+body .kpi-card,
+body .deck-analysis,
+body .ship-controls,
+body .deck-detail-panel,
+body .deck-readout,
+body .role-analysis,
+body .score-summary,
+body .mobility-bars,
+body .risk-list,
+body .port-panel,
+body .evidence-grid,
+body .methodology,
+body .ledger-table-panel {
+  background-color: rgba(var(--data-chart-backing), 1) !important;
+}
+
+html body .spread .chart-frame,
+html body .spread .flow-chart-frame,
+html body .spread .demographic-ridge-frame,
+html body .spread .family-strip-frame,
+html body .spread .evacuation-flow-frame,
+html body .spread .kpi-card,
+html body .spread .deck-analysis,
+html body .spread .ship-controls,
+html body .spread .deck-detail-panel,
+html body .spread .deck-readout,
+html body .spread .role-analysis,
+html body .spread .score-summary,
+html body .spread .mobility-bars,
+html body .spread .risk-list,
+html body .spread .port-panel,
+html body .spread .evidence-grid,
+html body .spread .methodology,
+html body .spread .ledger-table-panel {
+  background-color: rgba(var(--data-chart-backing), 1) !important;
+}
+
+html body .spread .chart-frame,
+html body .spread .flow-chart-frame,
+html body .spread .demographic-ridge-frame,
+html body .spread .family-strip-frame,
+html body .spread .evacuation-flow-frame {
+  background-image:
+    linear-gradient(var(--data-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--data-grid) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+}
+
+body .spread-voyage .voyage-map-wrap,
+body .spread-voyage .port-card,
+body .panel-emphasis {
+  box-shadow: var(--data-plate-shadow);
+}
+
+body .spread-voyage .voyage-map-wrap {
+  background: var(--data-plate-bg-dark) !important;
+}
+
+.kpi-card,
+.score-summary > div,
+.deck-readout {
+  border: 1px solid var(--data-plate-border);
+  box-shadow: 0 8px 22px rgba(23, 32, 39, 0.08);
+}
+
+.chart-value,
+.chart-label,
+.kpi-value,
+.flow-readout,
+.port-card strong,
+.deck-detail-panel {
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-bar,
+.deck-bar,
+.class-sex-bar,
+.mobility-track i,
+.risk-track i {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: data-bar-grow 460ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  transition:
+    fill 180ms ease,
+    opacity 180ms ease,
+    filter 180ms ease;
+}
+
+.chart-point,
+.data-point {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: data-point-in 420ms ease both;
+  animation-delay: var(--point-delay, 0ms);
+  transition:
+    fill 180ms ease,
+    opacity 180ms ease,
+    filter 180ms ease;
+}
+
+.chart-line {
+  animation: data-line-in 520ms ease both;
+  transition:
+    stroke 180ms ease,
+    opacity 180ms ease;
+}
+
+.data-path-draw {
+  animation: data-path-draw 700ms cubic-bezier(0.25, 0.7, 0.25, 1) both;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.data-plate-in {
+  animation: data-plate-in 420ms ease both;
+  animation-delay: var(--point-delay, 0ms);
+}
+
+.data-leakage-badge {
+  grid-column: 1 / -1;
+  padding: 5px 8px !important;
+  border: 1px solid rgba(255, 75, 43, 0.5) !important;
+  border-radius: 9999px;
+  color: var(--data-class-1) !important;
+  background: rgba(255, 75, 43, 0.08);
+  font-family: var(--mono);
+  font-size: 10px !important;
+  letter-spacing: 0.04em;
+}
+
+.spread-evacuation .evacuation-feature .feature-number {
+  font-size: clamp(30px, 3.4vw, 46px) !important;
+}
+
+.spread-evacuation .evacuation-feature {
+  position: relative;
+}
+
+.spread-evacuation .evacuation-feature::after {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 75, 43, 0.52);
+  border-radius: 9999px;
+  color: var(--data-class-1);
+  background: rgba(255, 75, 43, 0.08);
+  font-family: var(--mono);
+  font-size: 9px;
+  content: "结果字段";
+}
+
+.chart-bar:hover,
+.chart-point:hover,
+.deck-bar:hover,
+.class-sex-bar:hover,
+[data-tooltip]:hover {
+  filter: drop-shadow(var(--data-hover-glow));
+}
+
+.chart-bar:focus-visible,
+.chart-point:focus-visible,
+.deck-bar:focus-visible {
+  filter: drop-shadow(var(--data-hover-glow));
+}
+
+@keyframes data-bar-grow {
+  from {
+    opacity: 0.15;
+    transform: scale(0.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes data-point-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes data-line-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes data-path-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes data-plate-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .chart-bar,
+  .chart-point,
+  .data-point {
+    stroke: var(--data-text);
+    stroke-width: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-bar,
+  .deck-bar,
+  .class-sex-bar,
+  .chart-point,
+  .data-point,
+  .chart-line,
+  .data-path-draw,
+  .data-plate-in,
+  .mobility-track i,
+  .risk-track i {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
