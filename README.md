@@ -100,3 +100,17 @@ C
 完成后合并（Merge）到main
 ```
 注意不要三个人同时修改 `index.html`、`main.js` 这些核心文件，尽量明确负责人。
+
+
+## 2.拉取github更新到本地
+已推送到 GitHub 的 main 分支，同组成员拉取 main 后就会获得同样的网站文件，包括 index.html、CSS、JS、数据、字体和文档。
+```
+git fetch origin
+git switch main
+git pull origin main
+```
+或者重新克隆：
+```
+git clone https://github.com/zhuqianh/titanic-visualization.git
+```
+若要修改提交则参照上文，注意修改相应文件地址
