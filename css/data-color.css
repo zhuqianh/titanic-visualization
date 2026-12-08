@@ -867,7 +867,8 @@ body {
   --data-muted: #5b5d5a;
   --data-grid: rgba(23, 32, 39, 0.1);
   --data-axis: rgba(23, 32, 39, 0.38);
-  --data-plate-bg: #fffefa;
+  --data-plate-bg: #f7f3ea;
+  --data-chart-backing: 247, 243, 234;
   --data-plate-bg-dark: #0d161b;
   --data-plate-border: rgba(23, 32, 39, 0.2);
   --data-plate-shadow: 0 14px 38px rgba(23, 32, 39, 0.1);
@@ -898,6 +899,59 @@ body .evacuation-flow-frame {
     linear-gradient(90deg, var(--data-grid) 1px, transparent 1px) !important;
   background-size: 32px 32px !important;
   box-shadow: var(--data-plate-shadow) !important;
+}
+
+body .chart-frame,
+body .flow-chart-frame,
+body .demographic-ridge-frame,
+body .family-strip-frame,
+body .evacuation-flow-frame,
+body .kpi-card,
+body .deck-analysis,
+body .ship-controls,
+body .deck-detail-panel,
+body .deck-readout,
+body .role-analysis,
+body .score-summary,
+body .mobility-bars,
+body .risk-list,
+body .port-panel,
+body .evidence-grid,
+body .methodology,
+body .ledger-table-panel {
+  background-color: rgba(var(--data-chart-backing), 1) !important;
+}
+
+html body .spread .chart-frame,
+html body .spread .flow-chart-frame,
+html body .spread .demographic-ridge-frame,
+html body .spread .family-strip-frame,
+html body .spread .evacuation-flow-frame,
+html body .spread .kpi-card,
+html body .spread .deck-analysis,
+html body .spread .ship-controls,
+html body .spread .deck-detail-panel,
+html body .spread .deck-readout,
+html body .spread .role-analysis,
+html body .spread .score-summary,
+html body .spread .mobility-bars,
+html body .spread .risk-list,
+html body .spread .port-panel,
+html body .spread .evidence-grid,
+html body .spread .methodology,
+html body .spread .ledger-table-panel {
+  background-color: rgba(var(--data-chart-backing), 1) !important;
+}
+
+html body .spread .chart-frame,
+html body .spread .flow-chart-frame,
+html body .spread .demographic-ridge-frame,
+html body .spread .family-strip-frame,
+html body .spread .evacuation-flow-frame {
+  background-image:
+    linear-gradient(var(--data-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--data-grid) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
 }
 
 body .spread-voyage .voyage-map-wrap,
